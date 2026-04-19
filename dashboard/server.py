@@ -493,6 +493,88 @@ def api_refresh():
         return jsonify(dict(_cache))
 
 
+@app.route("/antigravity")
+def antigravity_page():
+    return send_file("antigravity.html")
+
+
+@app.route("/api/antigravity")
+def api_antigravity():
+    """Return RAW usage data from Claude API for all Claude accounts."""
+    try:
+        accounts = _load_enabled_accounts()
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 500
+
+    results = []
+    for account in accounts:
+        if account.provider != "claude":
+            continue
+
+        cookie_str = _cookie_string(account.profile, "claude.ai")
+        if not cookie_str:
+            results.append({
+                "id": account.id,
+                "label": account.label,
+                "email": account.expected_email,
+                "status": "offline",
+                "error": "No cookies for claude.ai",
+                "raw_usage": None,
+            })
+            continue
+
+        headers = {
+            "Cookie": cookie_str,
+            "anthropic-client-platform": "web_claude.ai",
+            "anthropic-client-version": "1.0.0",
+        }
+
+        try:
+            org_id, session_email = _get_claude_org(account, headers)
+            if not org_id:
+                results.append({
+                    "id": account.id,
+                    "label": account.label,
+                    "email": session_email or account.expected_email,
+                    "status": "error",
+                    "error": "No organizations found",
+                    "raw_usage": None,
+                })
+                continue
+
+            usage_response = _get(
+                f"https://claude.ai/api/organizations/{org_id}/usage",
+                account.profile,
+                headers=headers,
+            )
+            usage_response.raise_for_status()
+            raw_usage = usage_response.json()
+
+            results.append({
+                "id": account.id,
+                "label": account.label,
+                "email": session_email or account.expected_email,
+                "org_id": org_id,
+                "status": "ok",
+                "error": None,
+                "raw_usage": raw_usage,
+            })
+        except Exception as exc:
+            results.append({
+                "id": account.id,
+                "label": account.label,
+                "email": account.expected_email,
+                "status": "error",
+                "error": str(exc),
+                "raw_usage": None,
+            })
+
+    return jsonify({
+        "accounts": results,
+        "fetched_at": datetime.now(timezone.utc).isoformat(),
+    })
+
+
 @app.route("/api/cookies")
 def api_cookies():
     if not DEBUG_MODE:

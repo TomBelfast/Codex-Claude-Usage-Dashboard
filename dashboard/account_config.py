@@ -3,8 +3,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-SUPPORTED_PROVIDERS = {"codex", "claude"}
-SUPPORTED_PROFILES = {"firefox_1", "firefox_2", "firefox_3", "firefox_4"}
+SUPPORTED_PROVIDERS = {"codex", "claude", "openrouter"}
+SUPPORTED_PROFILES = {"firefox_1", "firefox_2", "firefox_3", "firefox_4", "none"}
 
 
 @dataclass(frozen=True)
@@ -15,6 +15,7 @@ class AccountConfig:
     profile: str
     expected_email: str
     enabled: bool = True
+    api_key: str = ""
 
 
 def load_accounts(path):
@@ -78,6 +79,7 @@ def _parse_account(entry):
         profile=profile,
         expected_email=_normalize_email(entry["expected_email"]) or "",
         enabled=bool(entry.get("enabled", True)),
+        api_key=str(entry.get("api_key", "")).strip(),
     )
 
 

@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antigravity Explorer — Raw Model Limits</title>
+    <meta name="description" content="Full raw view of all Claude API usage data, models and limits.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #06060a;
+            --bg-card: #0d0d14;
+            --bg-card-hover: #111119;
+            --bg-surface: #16161f;
+            --border: rgba(255,255,255,0.06);
+            --border-hover: rgba(255,255,255,0.12);
+            --text-primary: #f0f0f5;
+            --text-secondary: #8b8b9e;
+            --text-muted: #55556a;
+            --accent-violet: #8b5cf6;
+            --accent-violet-dim: rgba(139,92,246,0.15);
+            --accent-cyan: #22d3ee;
+            --accent-cyan-dim: rgba(34,211,238,0.12);
+            --accent-amber: #f59e0b;
+            --accent-amber-dim: rgba(245,158,11,0.12);
+            --accent-rose: #f43f5e;
+            --accent-rose-dim: rgba(244,63,94,0.12);
+            --accent-emerald: #34d399;
+            --accent-emerald-dim: rgba(52,211,153,0.12);
+            --accent-sky: #38bdf8;
+            --accent-sky-dim: rgba(56,189,248,0.12);
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Subtle grid background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(139,92,246,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(139,92,246,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            width: 100%;
+            margin: 0;
+            padding: 16px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 40px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent-violet), var(--accent-cyan));
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            box-shadow: 0 0 30px rgba(139,92,246,0.2);
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-violet) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header h1 span {
+            font-weight: 400;
+            opacity: 0.5;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn:hover {
+            background: var(--bg-surface);
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+        }
+        .btn-accent {
+            background: var(--accent-violet-dim);
+            border-color: rgba(139,92,246,0.25);
+            color: var(--accent-violet);
+        }
+        .btn-accent:hover {
+            background: rgba(139,92,246,0.2);
+            border-color: var(--accent-violet);
+        }
+
+        .badge-live {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-emerald);
+        }
+        .badge-live::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            background: var(--accent-emerald);
+            border-radius: 50%;
+            animation: pulse-dot 2s infinite;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(52,211,153,0.4); }
+            50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(52,211,153,0); }
+        }
+
+        .timestamp {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Loading */
+        .loading-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            gap: 20px;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent-violet);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Account Card */
+        .account-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 28px;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+        .account-card:hover {
+            border-color: var(--border-hover);
+        }
+
+        .account-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 28px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(135deg, rgba(139,92,246,0.04) 0%, transparent 60%);
+        }
+
+        .account-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .account-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent-violet-dim), var(--accent-cyan-dim));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent-violet);
+            border: 1px solid rgba(139,92,246,0.2);
+        }
+
+        .account-name {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .account-email {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            margin-top: 2px;
+        }
+
+        .account-meta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .plan-badge {
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: var(--accent-violet-dim);
+            color: var(--accent-violet);
+            border: 1px solid rgba(139,92,246,0.2);
+        }
+
+        .status-pill {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .status-ok { background: var(--accent-emerald-dim); color: var(--accent-emerald); }
+        .status-error { background: var(--accent-rose-dim); color: var(--accent-rose); }
+        .status-offline { background: rgba(255,255,255,0.05); color: var(--text-muted); }
+
+        /* Sections grid */
+        .sections-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+
+        .section {
+            padding: 22px 28px;
+            border-bottom: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+        }
+        .section:nth-child(even) { border-right: none; }
+        .section:nth-last-child(-n+2) { border-bottom: none; }
+        .section.full-width {
+            grid-column: 1 / -1;
+            border-right: none;
+        }
+
+        .section-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-title .icon { font-size: 14px; }
+
+        /* Progress bars */
+        .quota-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 0;
+        }
+        .quota-item + .quota-item {
+            border-top: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .quota-label {
+            min-width: 140px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .quota-label code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+            background: rgba(255,255,255,0.04);
+            padding: 2px 6px;
+            border-radius: 4px;
+            display: block;
+            margin-top: 3px;
+        }
+
+        .quota-bar-wrap {
+            flex: 1;
+            height: 8px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+        .quota-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            min-width: 2px;
+        }
+
+        .quota-value {
+            min-width: 56px;
+            text-align: right;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .quota-reset {
+            min-width: 90px;
+            text-align: right;
+            font-size: 11px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Colors by utilization */
+        .util-ok .quota-bar-fill { background: linear-gradient(90deg, var(--accent-emerald), #6ee7b7); }
+        .util-ok .quota-value { color: var(--accent-emerald); }
+
+        .util-warn .quota-bar-fill { background: linear-gradient(90deg, var(--accent-amber), #fbbf24); }
+        .util-warn .quota-value { color: var(--accent-amber); }
+
+        .util-crit .quota-bar-fill { background: linear-gradient(90deg, var(--accent-rose), #fb7185); }
+        .util-crit .quota-value { color: var(--accent-rose); }
+
+        .util-zero .quota-bar-fill { background: rgba(255,255,255,0.08); }
+        .util-zero .quota-value { color: var(--text-muted); }
+
+        .util-null .quota-value { color: var(--text-muted); font-weight: 400; font-style: italic; }
+
+        /* Extra Usage / Credits */
+        .credits-card {
+            background: var(--bg-surface);
+            border-radius: var(--radius-sm);
+            padding: 18px 22px;
+            border: 1px solid var(--border);
+        }
+
+        .credits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+        }
+
+        .credit-stat {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .credit-stat .label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .credit-stat .value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        /* RAW JSON viewer */
+        .raw-toggle {
+            margin-top: 8px;
+        }
+        .raw-json {
+            margin-top: 12px;
+            background: var(--bg-deep);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-secondary);
+            max-height: 400px;
+            overflow: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            display: none;
+        }
+        .raw-json.visible { display: block; }
+
+        /* Error message */
+        .error-card {
+            background: var(--accent-rose-dim);
+            border: 1px solid rgba(244,63,94,0.2);
+            border-radius: var(--radius-sm);
+            padding: 20px 24px;
+            color: var(--accent-rose);
+            font-size: 14px;
+        }
+
+        /* Footer nav */
+        .footer-nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 40px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+        .footer-nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 13px;
+            transition: color 0.2s;
+        }
+        .footer-nav a:hover { color: var(--accent-violet); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sections-grid { grid-template-columns: 1fr; }
+            .section { border-right: none !important; }
+            .header { flex-direction: column; gap: 16px; align-items: flex-start; }
+            .account-header { flex-direction: column; gap: 12px; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <div class="logo">AG</div>
+                <div>
+                    <h1>Antigravity Explorer <span>/ raw</span></h1>
+                </div>
+            </div>
+            <div class="header-right">
+                <span class="badge-live" id="liveIndicator" style="display:none">Live</span>
+                <span class="timestamp" id="fetchTimestamp">—</span>
+                <button class="btn btn-accent" onclick="fetchData()" id="refreshBtn">
+                    ⟳ Odśwież
+                </button>
+                <a href="/" class="btn">← Dashboard</a>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <main id="content">
+            <div class="loading-state">
+                <div class="spinner"></div>
+                <div style="color:var(--text-muted);font-size:14px">Pobieram dane z API Claude…</div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <nav class="footer-nav">
+            <a href="/">Dashboard</a>
+            <span style="color:var(--text-muted)">·</span>
+            <a href="/antigravity">Antigravity Explorer</a>
+        </nav>
+    </div>
+
+    <script>
+        // =============================================
+        // Antigravity Explorer — Frontend Logic
+        // =============================================
+
+        const MODEL_NAMES = {
+            'five_hour':             '⏱️ 5‑Hour Window',
+            'seven_day':             '📅 7‑Day Total',
+            'seven_day_sonnet':      '🎵 Sonnet (7d)',
+            'seven_day_opus':        '🎼 Opus (7d)',
+            'seven_day_omelette':    '🍳 Omelette (7d)',
+            'seven_day_cowork':      '🤝 Cowork (7d)',
+            'seven_day_oauth_apps':  '🔑 OAuth Apps (7d)',
+            'omelette_promotional':  '🎁 Omelette Promo',
+            'iguana_necktie':        '🦎 Iguana Necktie',
+        };
+
+        function utilClass(pct) {
+            if (pct === null || pct === undefined) return 'util-null';
+            if (pct === 0) return 'util-zero';
+            if (pct >= 80) return 'util-crit';
+            if (pct >= 40) return 'util-warn';
+            return 'util-ok';
+        }
+
+        function formatReset(isoStr) {
+            if (!isoStr) return '—';
+            try {
+                const d = new Date(isoStr);
+                const now = new Date();
+                const diff = Math.max(0, Math.floor((d - now) / 1000));
+                if (diff <= 0) return 'resetted';
+                const h = Math.floor(diff / 3600);
+                const m = Math.floor((diff % 3600) / 60);
+                return `${h}h ${m}m`;
+            } catch { return '—'; }
+        }
+
+        function formatTime(isoStr) {
+            if (!isoStr) return '';
+            try {
+                const d = new Date(isoStr);
+                return d.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+            } catch { return ''; }
+        }
+
+        function renderQuotaItem(key, data) {
+            const label = MODEL_NAMES[key] || key;
+            const isNull = data === null || data === undefined;
+            const utilization = isNull ? null : (typeof data === 'object' ? (data.utilization ?? null) : null);
+            const resetsAt = isNull ? null : (typeof data === 'object' ? (data.resets_at ?? null) : null);
+            const cls = utilClass(utilization);
+            const pct = utilization !== null ? `${Math.round(utilization)}%` : 'null';
+            const barWidth = utilization !== null ? Math.min(100, utilization) : 0;
+
+            return `
+                <div class="quota-item ${cls}">
+                    <div class="quota-label">
+                        ${label}
+                        <code>${key}</code>
+                    </div>
+                    <div class="quota-bar-wrap">
+                        <div class="quota-bar-fill" style="width:${barWidth}%"></div>
+                    </div>
+                    <div class="quota-value">${pct}</div>
+                    <div class="quota-reset" title="${resetsAt || ''}">${formatReset(resetsAt)} ${resetsAt ? '('+formatTime(resetsAt)+')' : ''}</div>
+                </div>
+            `;
+        }
+
+        function renderCredits(extra) {
+            if (!extra) return '<div style="color:var(--text-muted);font-size:13px">Brak danych o kredytach</div>';
+            const used = extra.used_credits ?? '—';
+            const limit = extra.monthly_limit ?? '—';
+            const currency = extra.currency ?? '';
+            const util = extra.utilization ?? 0;
+            const enabled = extra.is_enabled;
+            const cls = utilClass(util);
+
+            return `
+                <div class="credits-card">
+                    <div class="credits-grid">
+                        <div class="credit-stat">
+                            <span class="label">Zużyte</span>
+                            <span class="value ${cls}" style="color:var(--accent-${util >= 80 ? 'rose' : util >= 40 ? 'amber' : 'emerald'})">${used} ${currency}</span>
+                        </div>
+                        <div class="credit-stat">
+                            <span class="label">Limit</span>
+                            <span class="value" style="color:var(--text-primary)">${limit} ${currency}</span>
+                        </div>
+                        <div class="credit-stat">
+                            <span class="label">Wykorzystanie</span>
+                            <span class="value" style="color:var(--accent-${util >= 100 ? 'rose' : util >= 80 ? 'amber' : 'emerald'})">${Math.round(util)}%</span>
+                        </div>
+                        <div class="credit-stat">
+                            <span class="label">Status</span>
+                            <span class="value" style="font-size:14px;color:var(--text-secondary)">${enabled ? '✅ Aktywne' : '⛔ Wyłączone'}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAccount(account) {
+            if (account.status !== 'ok' || !account.raw_usage) {
+                return `
+                    <div class="account-card">
+                        <div class="account-header">
+                            <div class="account-info">
+                                <div class="account-avatar">${account.label?.[0] || '?'}</div>
+                                <div>
+                                    <div class="account-name">${account.label}</div>
+                                    <div class="account-email">${account.email || '—'}</div>
+                                </div>
+                            </div>
+                            <div class="account-meta">
+                                <span class="status-pill status-${account.status === 'offline' ? 'offline' : 'error'}">
+                                    ● ${account.status}
+                                </span>
+                            </div>
+                        </div>
+                        <div style="padding:24px 28px">
+                            <div class="error-card">${account.error || 'Nieznany błąd'}</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const raw = account.raw_usage;
+            const plan = raw.plan || 'unknown';
+
+            // Separate quota keys from non-quota keys
+            const quotaKeys = [];
+            const otherKeys = [];
+            const skipKeys = ['plan', 'extra_usage'];
+
+            for (const key of Object.keys(raw)) {
+                if (skipKeys.includes(key)) continue;
+                const val = raw[key];
+                // Quota-like: has utilization field or is null (model slot)
+                if (val === null || (typeof val === 'object' && 'utilization' in val)) {
+                    quotaKeys.push(key);
+                } else {
+                    otherKeys.push(key);
+                }
+            }
+
+            // Sort: active quotas first, then nulls
+            quotaKeys.sort((a, b) => {
+                const aActive = raw[a] !== null && raw[a]?.utilization > 0;
+                const bActive = raw[b] !== null && raw[b]?.utilization > 0;
+                if (aActive && !bActive) return -1;
+                if (!aActive && bActive) return 1;
+                const aNull = raw[a] === null;
+                const bNull = raw[b] === null;
+                if (!aNull && bNull) return -1;
+                if (aNull && !bNull) return 1;
+                return 0;
+            });
+
+            const uid = account.id.replace(/[^a-z0-9]/gi, '');
+
+            return `
+                <div class="account-card">
+                    <div class="account-header">
+                        <div class="account-info">
+                            <div class="account-avatar">${account.label?.[0] || 'C'}</div>
+                            <div>
+                                <div class="account-name">${account.label}</div>
+                                <div class="account-email">${account.email || '—'} · org: ${account.org_id?.substring(0,8) || '—'}…</div>
+                            </div>
+                        </div>
+                        <div class="account-meta">
+                            <span class="plan-badge">${plan}</span>
+                            <span class="status-pill status-ok">● online</span>
+                        </div>
+                    </div>
+
+                    <div class="sections-grid">
+                        <!-- Model Quotas -->
+                        <div class="section full-width">
+                            <div class="section-title"><span class="icon">📊</span> Limity modeli (${quotaKeys.length} kluczy)</div>
+                            ${quotaKeys.map(k => renderQuotaItem(k, raw[k])).join('')}
+                        </div>
+
+                        <!-- Extra Usage -->
+                        <div class="section full-width">
+                            <div class="section-title"><span class="icon">💰</span> Kredyty dodatkowe (extra_usage)</div>
+                            ${renderCredits(raw.extra_usage)}
+                        </div>
+
+                        ${otherKeys.length > 0 ? `
+                        <div class="section full-width">
+                            <div class="section-title"><span class="icon">🔧</span> Pozostałe pola</div>
+                            ${otherKeys.map(k => `
+                                <div style="padding:4px 0;font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--text-muted)">
+                                    <span style="color:var(--accent-sky)">${k}</span>: ${JSON.stringify(raw[k])}
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+
+                        <!-- Raw JSON -->
+                        <div class="section full-width">
+                            <div class="section-title"><span class="icon">{}</span> Surowy JSON</div>
+                            <button class="btn raw-toggle" onclick="toggleRaw('${uid}')">Pokaż / Ukryj JSON</button>
+                            <pre class="raw-json" id="raw-${uid}">${JSON.stringify(raw, null, 2)}</pre>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleRaw(uid) {
+            const el = document.getElementById('raw-' + uid);
+            if (el) el.classList.toggle('visible');
+        }
+
+        async function fetchData() {
+            const btn = document.getElementById('refreshBtn');
+            btn.disabled = true;
+            btn.textContent = '⟳ Ładuję…';
+
+            try {
+                const resp = await fetch('/api/antigravity');
+                const data = await resp.json();
+
+                if (data.error) {
+                    document.getElementById('content').innerHTML = `<div class="error-card">${data.error}</div>`;
+                    return;
+                }
+
+                document.getElementById('liveIndicator').style.display = 'inline-flex';
+                document.getElementById('fetchTimestamp').textContent = new Date(data.fetched_at).toLocaleString('pl-PL');
+
+                const html = data.accounts.map(renderAccount).join('');
+                document.getElementById('content').innerHTML = html || '<div style="color:var(--text-muted);text-align:center;padding:60px">Brak kont Claude w konfiguracji.</div>';
+            } catch (e) {
+                document.getElementById('content').innerHTML = `<div class="error-card">Błąd połączenia: ${e.message}</div>`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '⟳ Odśwież';
+            }
+        }
+
+        // Initial load
+        fetchData();
+    </script>
+</body>
+</html>
