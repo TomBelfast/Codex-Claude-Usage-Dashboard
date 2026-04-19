@@ -1,561 +1,541 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agent Stats</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root {
-  --ok: #22c55e; --ok-bg: rgba(34,197,94,0.12);
-  --warn: #f59e0b; --warn-bg: rgba(245,158,11,0.12);
-  --crit: #ef4444; --crit-bg: rgba(239,68,68,0.12);
-  --off: #6b7280; --off-bg: rgba(107,114,128,0.12);
-  --stale: #8b5cf6; --stale-bg: rgba(139,92,246,0.12);
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Stats Dashboard - Full Screen Cinematic</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Montserrat:ital,wght@1,900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        background: "#0c0d0e",
+                        primary: "#10b981",
+                        emerald: {
+                            400: "#34d399",
+                            500: "#10b981",
+                            600: "#059669",
+                            800: "#065f46",
+                        }
+                    },
+                    borderRadius: {
+                        'cinematic': '0.75rem',
+                    }
+                },
+            },
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer base {
+            body { 
+                @apply bg-[#0c0d0e] text-white antialiased overflow-x-hidden min-h-screen w-screen; 
+                background-image: radial-gradient(circle at 50% -20%, #065f4633, transparent 70%);
+            }
+        }
+        @layer utilities {
+            .card-3d-cinematic {
+                background: #1a1a1a;
+                border: 1px solid transparent;
+                border-radius: 0.75rem !important;
+                perspective: 1000px;
+                transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+                box-shadow:
+                    inset 0 1px 2px rgba(255, 255, 255, 0.08),
+                    inset 0 -6px 20px rgba(0, 0, 0, 0.4),
+                    0 10px 40px rgba(0, 0, 0, 0.5);
+            }
+            .card-3d-cinematic:hover {
+                transform: translateY(-5px) rotateX(4deg);
+                box-shadow:
+                    0 20px 40px rgba(0, 0, 0, 0.6),
+                    0 0 30px rgba(16, 185, 129, 0.2);
+                border-color: rgba(16, 185, 129, 0.5);
+            }
+            .text-title {
+                font-family: 'Montserrat', sans-serif;
+                @apply font-black italic uppercase tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 via-emerald-500 to-emerald-800;
+                filter: drop-shadow(0 4px 6px rgba(16, 185, 129, 0.2));
+            }
+            .text-label {
+                @apply text-[11px] font-black uppercase tracking-[0.3em] text-white/40 leading-tight;
+            }
+            .button-3d {
+                @apply card-3d-cinematic px-4 py-2 font-black uppercase italic tracking-widest text-emerald-400 text-[10px] flex items-center gap-2;
+                background: rgba(16, 185, 129, 0.1);
+                text-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+            }
+            .u-track { @apply h-1 bg-white/5 rounded-full overflow-hidden; }
+            .u-fill { @apply h-full rounded-full transition-all duration-700 ease-out; }
+            .glow-emerald { box-shadow: 0 0 10px rgba(16, 185, 129, 0.4); }
+            .glow-amber { box-shadow: 0 0 10px rgba(245, 158, 11, 0.4); }
+            .glow-rose { box-shadow: 0 0 10px rgba(244, 63, 94, 0.4); }
 
-  --codex: #06b6d4; --codex-m: rgba(6,182,212,0.15); --codex-d: rgba(6,182,212,0.3);
-  --kimi: #f97316; --kimi-m: rgba(249,115,22,0.15); --kimi-d: rgba(249,115,22,0.3);
-  --claude: #d4a06e; --claude-m: rgba(212,160,110,0.15); --claude-d: rgba(212,160,110,0.3);
-  --zai: #a855f7; --zai-m: rgba(168,85,247,0.15); --zai-d: rgba(168,85,247,0.3);
+            .dashboard-shell {
+                width: 100%;
+                transform-origin: top center;
+                will-change: transform;
+            }
 
-  --base: #0c0e12; --card: #13161c; --card-h: #181c24;
-  --elevated: #1e2330; --bar-track: #1a1e28;
-  --border: rgba(255,255,255,0.06); --border-s: rgba(255,255,255,0.03);
+            .summary-grid-panel,
+            .reset-grid-panel,
+            .accounts-grid-panel {
+                gap: 0.75rem;
+            }
 
-  --t1: #e8eaed; --t2: #9ca3af; --t3: #6b7280; --t4: #4b5563;
-  --mono: 'JetBrains Mono','SF Mono','Fira Code',monospace;
-  --body: 'DM Sans','Helvetica Neue',sans-serif;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-font-smoothing:antialiased}
-body{min-height:100vh;background:var(--base);color:var(--t1);font-family:var(--body)}
+            .accounts-grid-panel {
+                grid-auto-rows: minmax(0, 1fr);
+            }
 
-/* Background grid */
-.bg-grid{position:fixed;inset:0;pointer-events:none;z-index:0;
-  background-image:linear-gradient(rgba(255,255,255,.012) 1px,transparent 1px),
-  linear-gradient(90deg,rgba(255,255,255,.012) 1px,transparent 1px);
-  background-size:48px 48px}
+            .agent-card-panel {
+                min-height: 250px;
+            }
 
-.container{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 24px}
+            .agent-rail {
+                width: 38px;
+                min-width: 38px;
+            }
 
-/* Header */
-header{display:flex;align-items:center;justify-content:space-between;padding:24px 0 20px;
-  border-bottom:1px solid var(--border);flex-wrap:wrap;gap:12px}
-.hdr-left{display:flex;align-items:center;gap:16px}
-.logo{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(135deg,rgba(6,182,212,.3),rgba(168,85,247,.3));
-  border:1px solid var(--border);font-family:var(--mono);font-size:14px;font-weight:700;color:var(--t2)}
-h1{font-family:var(--body);font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
-.subtitle{font-family:var(--mono);font-size:10px;color:var(--t3);letter-spacing:.04em}
-.hdr-right{display:flex;align-items:center;gap:20px}
-.status-dots{display:flex;align-items:center;gap:16px}
-.status-dot{display:flex;align-items:center;gap:6px}
-.status-dot span{font-family:var(--mono);font-size:11px;color:var(--t2)}
-.dot{display:inline-block;border-radius:50%;flex-shrink:0}
-.dot-sm{width:10px;height:10px}
-.dot-md{width:14px;height:14px}
-.last-ts{font-family:var(--mono);font-size:10px;color:var(--t3)}
-.refresh-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);
-  background:var(--card);color:var(--t2);cursor:pointer;display:flex;align-items:center;
-  justify-content:center;font-size:14px;transition:all .2s}
-.refresh-btn:hover{background:var(--card-h);border-color:var(--t3)}
-.refresh-btn.spinning .icon{animation:spin 1s linear infinite}
+            .agent-rail-stack {
+                display: grid;
+                grid-template-rows: 1fr 44px;
+                gap: 0.5rem;
+                height: 100%;
+            }
 
-/* Setup banner */
-.setup-banner{background:var(--card);border:1px solid var(--border);border-radius:12px;
-  padding:32px;text-align:center;margin-top:24px}
-.setup-banner h2{font-size:16px;font-weight:600;margin-bottom:12px}
-.setup-banner p{font-size:13px;color:var(--t2);margin-bottom:16px;line-height:1.6}
-.setup-banner a{color:var(--codex);text-decoration:none}
-.setup-banner a:hover{text-decoration:underline}
-.setup-banner .services{display:flex;justify-content:center;gap:24px;font-family:var(--mono);font-size:12px;color:var(--t2)}
-.setup-banner .svc-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;opacity:.5}
+            .agent-title {
+                font-size: 1.08rem;
+                line-height: 1.05;
+            }
 
-/* Summary grid */
-.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding-top:24px;margin-bottom:20px}
-.s-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 20px;
-  transition:background .2s;min-width:0}
-.s-card:hover{background:var(--card-h)}
-.s-label{font-family:var(--body);font-size:10px;font-weight:500;text-transform:uppercase;
-  letter-spacing:.08em;color:var(--t3);margin-bottom:8px}
-.s-value{font-family:var(--mono);font-size:32px;font-weight:700;letter-spacing:-.04em;line-height:1;margin-bottom:6px}
-.s-unit{font-size:18px;color:var(--t3);margin-left:2px}
-.s-sub{font-family:var(--body);font-size:11px;color:var(--t2)}
+            .metric-box-primary,
+            .metric-box-secondary,
+            .metric-box-tertiary {
+                border-radius: 1rem;
+            }
 
-/* Agent cards grid */
-.agents-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
-.a-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;
-  min-width:0;transition:all .2s}
-.a-card:hover{background:var(--card-h)}
-.a-card.offline{opacity:.6}
-.a-accent{height:2px}
-.a-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 12px}
-.a-name{display:flex;align-items:center;gap:10px}
-.a-name-text{font-family:var(--body);font-size:16px;font-weight:600}
-.a-badge{font-family:var(--mono);font-size:10px;font-weight:500;padding:3px 8px;border-radius:4px;
-  letter-spacing:.04em;text-transform:uppercase}
-.a-body{padding:0 20px 8px}
-.a-error{padding:20px 0;text-align:center;color:var(--t3);font-family:var(--body);font-size:13px}
-.a-error-icon{font-size:24px;margin-bottom:8px}
-.a-footer{padding:10px 20px 14px;border-top:1px solid var(--border-s);font-family:var(--mono);font-size:11px;color:var(--t3)}
+            .metric-surface-3d {
+                border: 1px solid transparent;
+                background:
+                    linear-gradient(180deg, rgba(38, 42, 40, 0.96), rgba(28, 30, 29, 0.94));
+                box-shadow:
+                    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+                    inset 0 -10px 18px rgba(0, 0, 0, 0.26),
+                    0 6px 16px rgba(0, 0, 0, 0.18);
+                transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+            }
 
-/* Usage bar */
-.u-bar{margin-bottom:14px}
-.u-bar-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
-.u-bar-label{font-family:var(--body);font-size:12px;color:var(--t2);letter-spacing:.02em;text-transform:uppercase}
-.u-bar-vals{display:flex;align-items:baseline;gap:8px}
-.u-bar-pct{font-family:var(--mono);font-size:15px;font-weight:600;letter-spacing:-.02em}
-.u-bar-reset{font-family:var(--mono);font-size:10px;color:var(--t3)}
-.u-track{width:100%;height:6px;border-radius:3px;background:var(--bar-track);overflow:hidden}
-.u-fill{height:100%;border-radius:3px;transition:width .5s cubic-bezier(.16,1,.3,1)}
+            .group:hover .metric-surface-3d {
+                border-color: rgba(16, 185, 129, 0.18);
+                box-shadow:
+                    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+                    inset 0 -10px 18px rgba(0, 0, 0, 0.3),
+                    0 8px 20px rgba(0, 0, 0, 0.22);
+            }
 
-/* Chart */
-.chart-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:20px}
-.chart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
-.chart-title{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
-.chart-sub{font-family:var(--mono);font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.06em}
-.chart-bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding:0 4px;position:relative}
-.chart-col{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;position:relative}
-.chart-bar{width:100%;max-width:32px;border-radius:3px 3px 1px 1px;transition:all .3s cubic-bezier(.16,1,.3,1);min-height:3px}
-.chart-tooltip{position:absolute;z-index:10;background:var(--elevated);border:1px solid var(--border);
-  border-radius:6px;padding:4px 8px;font-family:var(--mono);font-size:11px;white-space:nowrap;
-  box-shadow:0 4px 12px rgba(0,0,0,.4);pointer-events:none}
-.chart-labels{display:flex;gap:6px;margin-top:8px;padding:0 4px}
-.chart-label{flex:1 1 0;text-align:center;font-family:var(--mono);font-size:8px;color:var(--t3);
-  letter-spacing:-.02em;transition:color .2s}
+            .metric-box-primary {
+                padding: 0.7rem 0.8rem;
+            }
 
-/* Footer */
-footer{padding:16px 0 32px;border-top:1px solid var(--border-s);display:flex;justify-content:space-between;
-  align-items:center;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:10px;color:var(--t3)}
-.ftr-status{color:var(--ok)}
+            .metric-box-secondary,
+            .metric-box-tertiary {
+                padding: 0.55rem 0.7rem;
+            }
 
-/* Skeleton */
-.skeleton{border-radius:8px;
-  background:linear-gradient(90deg,var(--card) 25%,var(--card-h) 50%,var(--card) 75%);
-  background-size:200% 100%;animation:shimmer 1.5s ease-in-out infinite}
+            .metric-value-primary {
+                font-size: 1.7rem;
+                line-height: 1;
+            }
 
-/* Animations */
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
-@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
-@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-@keyframes fadeInUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-.fade-in{animation:fadeInUp .4s cubic-bezier(.16,1,.3,1) forwards;opacity:0}
-.d1{animation-delay:50ms}.d2{animation-delay:100ms}.d3{animation-delay:150ms}
-.d4{animation-delay:200ms}.d5{animation-delay:250ms}.d6{animation-delay:300ms}
+            .metric-value-secondary {
+                font-size: 1.35rem;
+                line-height: 1;
+            }
 
-@media(max-width:768px){
-  .summary-grid{grid-template-columns:1fr 1fr!important}
-  .agents-grid{grid-template-columns:1fr!important}
-}
-</style>
+            .summary-grid-panel,
+            .reset-grid-panel,
+            .accounts-grid-panel {
+                gap: 0.75rem;
+            }
+
+            .metric-value-tertiary {
+                font-size: 0.88rem;
+                line-height: 1.15;
+            }
+        }
+    </style>
 </head>
-<body>
-<div class="bg-grid"></div>
-<div class="container">
+<body class="px-1 pt-2 pb-2 flex flex-col h-screen overflow-hidden text-[13px]">
+    <div id="dashboardShell" class="dashboard-shell w-full flex flex-col gap-3">
+        <header class="flex justify-between items-center min-h-[68px] shrink-0 gap-4">
+            <div>
+                <span class="text-label">Central Intelligence</span>
+                <h1 class="text-title text-[2.35rem] -mt-1 tracking-[-0.05em]">Agent Stats</h1>
+            </div>
+            <div class="flex items-center gap-6">
+                <div id="statusDots" class="flex gap-2"></div>
+                <div class="text-right flex flex-col items-end">
+                    <span class="text-label text-[9px]" id="lastFetch">---</span>
+                    <button class="button-3d mt-1 active:scale-95 transition-transform" id="refreshBtn" onclick="manualRefresh()">
+                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Pulse
+                    </button>
+                </div>
+            </div>
+        </header>
 
-  <!-- Header -->
-  <header class="fade-in d1">
-    <div class="hdr-left">
-      <div class="logo">&#x25A3;</div>
-      <div>
-        <h1>Agent Stats</h1>
-        <span class="subtitle">USAGE MONITOR</span>
-      </div>
+        <!-- Summary Stats (Mini) -->
+        <div class="summary-grid-panel grid grid-cols-4 shrink-0" id="summaryGrid"></div>
+
+        <!-- Resets Ranking (Compressed) -->
+        <section class="shrink-0">
+            <div class="flex items-center gap-3 mb-2">
+                <span class="text-label text-[9px]">Recovery Queue</span>
+                <div class="h-px bg-white/10 flex-1"></div>
+            </div>
+            <div class="reset-grid-panel grid grid-cols-3" id="resetsGrid"></div>
+        </section>
+
+        <!-- Accounts Grid (Expanded) -->
+        <div class="accounts-grid-panel grid grid-cols-3 pb-4" id="agentsGrid"></div>
     </div>
-    <div class="hdr-right">
-      <div class="status-dots" id="statusDots"></div>
-      <div style="display:flex;align-items:center;gap:10px">
-        <span class="last-ts" id="lastTs"></span>
-        <button class="refresh-btn" id="refreshBtn" onclick="manualRefresh()">
-          <span class="icon">&#x21BB;</span>
-        </button>
-      </div>
-    </div>
-  </header>
 
-  <!-- Content -->
-  <main id="content">
-    <div id="loading" style="padding-top:32px">
-      <div class="summary-grid">
-        <div class="skeleton" style="height:100px"></div>
-        <div class="skeleton" style="height:100px"></div>
-        <div class="skeleton" style="height:100px"></div>
-        <div class="skeleton" style="height:100px"></div>
-      </div>
-      <div class="agents-grid" style="margin-top:12px">
-        <div class="skeleton" style="height:200px"></div>
-        <div class="skeleton" style="height:200px"></div>
-        <div class="skeleton" style="height:200px"></div>
-        <div class="skeleton" style="height:200px"></div>
-      </div>
-    </div>
-  </main>
+    <script>
+        let state = null;
+        let isRefreshing = false;
 
-  <footer class="fade-in d6">
-    <span id="footerInfo">Agent Stats v0.1</span>
-    <span class="ftr-status" id="footerStatus"></span>
-  </footer>
-</div>
+        async function fetchData() {
+            try {
+                const res = await fetch('/api/data');
+                state = await res.json();
+                render();
+            } catch (e) { console.error("Fetch failed", e); }
+        }
 
-<script>
-// ═══════════════════════════════════════════════════════════════
-// State & config
-// ═══════════════════════════════════════════════════════════════
-let state = null;
-let pollTimer = null;
-let firstRender = true;
+        async function manualRefresh() {
+            if (isRefreshing) return;
+            isRefreshing = true;
+            document.getElementById('refreshBtn').querySelector('svg').classList.add('animate-spin');
+            try { await fetch('/api/refresh', { method: 'POST' }); await fetchData(); } catch(e) {}
+            isRefreshing = false;
+            document.getElementById('refreshBtn').querySelector('svg').classList.remove('animate-spin');
+        }
 
-const AGENTS = ['codex', 'kimi', 'claude', 'zai'];
-const NAMES = { codex: 'Codex', kimi: 'Kimi', claude: 'Claude', zai: 'Z' };
-const COLORS = {
-  codex: { solid: '#06b6d4', muted: 'rgba(6,182,212,0.15)', dimmed: 'rgba(6,182,212,0.3)' },
-  kimi:  { solid: '#f97316', muted: 'rgba(249,115,22,0.15)', dimmed: 'rgba(249,115,22,0.3)' },
-  claude:{ solid: '#d4a06e', muted: 'rgba(212,160,110,0.15)', dimmed: 'rgba(212,160,110,0.3)' },
-  zai:   { solid: '#a855f7', muted: 'rgba(168,85,247,0.15)', dimmed: 'rgba(168,85,247,0.3)' },
-};
-const STATUS_COLORS = {
-  ok: '#22c55e', warn: '#f59e0b', critical: '#ef4444',
-  error: '#ef4444', offline: '#6b7280', stale: '#8b5cf6',
-};
-const STATUS_ICONS = { ok: '\u2713', warn: '\u25B3', critical: '\u2715', error: '\u2715', offline: '\u25CB', stale: '\u25F7' };
+        function fmtTime(ts) {
+            if (!ts) return '---';
+            const d = new Date(ts);
+            return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        }
 
-// ═══════════════════════════════════════════════════════════════
-// Helpers
-// ═══════════════════════════════════════════════════════════════
-function esc(s) { if (s == null) return ''; const d = document.createElement('div'); d.textContent = String(s); return d.innerHTML; }
-function statusFromPct(p) { return p > 70 ? 'critical' : p >= 40 ? 'warn' : 'ok'; }
-function statusColor(s) { return STATUS_COLORS[s] || STATUS_COLORS.offline; }
+        function fmtResetIn(sec) {
+            if (sec == null || sec <= 0) return 'READY';
+            const h = Math.floor(sec / 3600);
+            const m = Math.floor((sec % 3600) / 60);
+            return h > 0 ? `${h}H ${m}M` : `${m}M`;
+        }
 
-function remainingSec(field) {
-  if (!field) return null;
-  if (field.reset_at) {
-    const ms = new Date(field.reset_at).getTime() - Date.now();
-    return Math.max(0, Math.round(ms / 1000));
-  }
-  return field.remaining_seconds ?? null;
-}
+        function fmtResetAt(ts) {
+            if (!ts) return '--';
+            const d = new Date(ts);
+            return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        }
 
-function fmtReset(sec) {
-  if (sec == null || sec <= 0) return '';
-  const h = Math.floor(sec / 3600);
-  const m = Math.floor((sec % 3600) / 60);
-  if (h > 0) return `\u21BB in ${h}h ${m}m`;
-  return `\u21BB in ${m}m`;
-}
+        function fmtResetDayTime(ts) {
+            if (!ts) return '--';
+            const d = new Date(ts);
+            const day = d.toLocaleDateString('en-GB', { weekday: 'short' }).replace('.', '');
+            const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+            return `${day} ${time}`;
+        }
 
-function fmtTime(iso) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-}
+        function getEmailPrefix(a) {
+            if (!a?.email || typeof a.email !== 'string') return '';
+            return a.email.split('@')[0].trim();
+        }
 
-function dotHtml(agent, status, size) {
-  const c = COLORS[agent];
-  const off = status === 'offline' || status === 'error';
-  const fill = off ? c.dimmed : c.solid;
-  const s = size === 'sm' ? 10 : 14;
-  const glow = off ? '' : `box-shadow:0 0 ${s}px ${fill}40;`;
-  const pulse = (!off && status === 'ok') ? 'animation:pulse 2s ease-in-out infinite;' : '';
-  return `<span class="dot dot-${size}" style="background:${fill};${glow}${pulse}"></span>`;
-}
+        function getAccountTitle(a) {
+            const base = a.label || a.id || 'Unknown';
+            const prefix = getEmailPrefix(a);
+            return prefix ? `${base} - ${prefix}` : base;
+        }
 
-// ═══════════════════════════════════════════════════════════════
-// Data fetching
-// ═══════════════════════════════════════════════════════════════
-async function fetchData() {
-  try {
-    const r = await fetch('/api/data');
-    state = await r.json();
-    render();
-    schedulePoll();
-  } catch (e) {
-    console.error('Fetch failed:', e);
-    schedulePoll();
-  }
-}
+        function getProfileBadge(profile) {
+            const match = String(profile || '').match(/firefox_(\d+)/i);
+            return match ? `F${match[1]}` : String(profile || 'F?').toUpperCase();
+        }
 
-async function manualRefresh() {
-  const btn = document.getElementById('refreshBtn');
-  btn.classList.add('spinning');
-  try {
-    const r = await fetch('/api/refresh');
-    state = await r.json();
-    render();
-    schedulePoll();
-  } catch (e) {
-    console.error('Refresh failed:', e);
-  }
-  btn.classList.remove('spinning');
-}
+        function getProviderLabel(provider) {
+            if (provider === 'codex') return 'Codex';
+            if (provider === 'claude') return 'Claude';
+            return provider ? provider.charAt(0).toUpperCase() + provider.slice(1) : 'Unknown';
+        }
 
-function schedulePoll() {
-  if (pollTimer) clearTimeout(pollTimer);
-  let delay = 30000;
-  if (state && state.next_refresh_at) {
-    const ms = new Date(state.next_refresh_at).getTime() - Date.now() + 2000;
-    delay = Math.max(10000, Math.min(ms, 300000));
-  }
-  pollTimer = setTimeout(fetchData, delay);
-}
+        function getSessionResetLabel(session, usagePct) {
+            if (session?.remaining_seconds == null) {
+                return usagePct === 0 ? 'READY' : '--';
+            }
+            return fmtResetIn(session.remaining_seconds);
+        }
 
-// ═══════════════════════════════════════════════════════════════
-// Render
-// ═══════════════════════════════════════════════════════════════
-function render() {
-  if (!state) return;
+        function getWeeklyResetLabel(weekly) {
+            if (weekly?.remaining_seconds == null) return '--';
+            return fmtResetIn(weekly.remaining_seconds);
+        }
 
-  // Check if any agent has data
-  const agents = AGENTS.map(id => state[id]).filter(Boolean);
-  const hasAny = agents.some(a => a.status === 'ok' || a.status === 'stale');
+        function buildQueuePriorityMap(accounts) {
+            return new Map(
+                accounts
+                    .filter(a => a.status === 'ok' && a.session?.remaining_seconds !== null)
+                    .sort((a, b) => (a.session?.remaining_seconds || 0) - (b.session?.remaining_seconds || 0))
+                    .slice(0, 3)
+                    .map((account, index) => [account.id, index + 1])
+            );
+        }
 
-  // Status dots in header
-  document.getElementById('statusDots').innerHTML = AGENTS.map(id => {
-    const a = state[id];
-    if (!a) return '';
-    return `<div class="status-dot">${dotHtml(id, a.status, 'sm')}<span>${NAMES[id]}</span></div>`;
-  }).join('');
+        function fitDashboardToViewport() {
+            const shell = document.getElementById('dashboardShell');
+            if (!shell) return;
 
-  // Last refresh timestamp
-  document.getElementById('lastTs').textContent = fmtTime(state.last_fetch);
+            shell.style.transform = 'scale(1)';
 
-  // Footer
-  document.getElementById('footerInfo').textContent =
-    `Agent Stats v0.1 \u00B7 ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}`;
-  const okCount = agents.filter(a => a.status === 'ok').length;
-  document.getElementById('footerStatus').textContent = okCount > 0 ? `\u25CF ${okCount}/${AGENTS.length} connected` : '\u25CB disconnected';
-  document.getElementById('footerStatus').style.color = okCount > 0 ? '#22c55e' : '#6b7280';
+            const safeWidth = Math.max(window.innerWidth - 8, 320);
+            const safeHeight = Math.max(window.innerHeight - 18, 320);
+            const naturalWidth = shell.scrollWidth;
+            const naturalHeight = shell.scrollHeight;
 
-  // Compute summary values
-  const sessionVals = [], weeklyVals = [];
-  AGENTS.forEach(id => {
-    const a = state[id];
-    if (!a || a.status === 'offline' || a.status === 'error') return;
-    if (a.session) sessionVals.push(a.session.usage_pct || 0);
-    if (a.weekly) weeklyVals.push(a.weekly.usage_pct || 0);
-  });
-  const avg = arr => arr.length ? Math.round(arr.reduce((s, v) => s + v, 0) / arr.length) : 0;
-  const sessionAvg = avg(sessionVals);
-  const weeklyAvg = avg(weeklyVals);
-  const health = 100 - weeklyAvg;
-  const activeCount = agents.filter(a => a.status !== 'offline' && a.status !== 'error').length;
+            if (!naturalWidth || !naturalHeight) return;
 
-  let html = '';
+            const widthScale = safeWidth / naturalWidth;
+            const heightScale = safeHeight / naturalHeight;
+            const scale = Math.min(1, widthScale, heightScale);
 
-  // Setup banner when no agents connected
-  if (!hasAny) {
-    html += renderSetup();
-  }
+            shell.style.transform = `scale(${scale})`;
+        }
 
-  const anim = firstRender ? 'fade-in' : '';
+        function scheduleViewportFit() {
+            window.requestAnimationFrame(() => window.requestAnimationFrame(fitDashboardToViewport));
+        }
 
-  // Summary cards (always shown)
-  html += `<div class="summary-grid ${anim} d2">`;
-  html += summaryCard('Session Avg', sessionAvg, '%', 'Across all agents', statusFromPct(sessionAvg));
-  html += summaryCard('Weekly Avg', weeklyAvg, '%', '7-day rolling', statusFromPct(weeklyAvg));
-  html += summaryCard('Health', health, '%', 'System headroom', statusFromPct(100 - health));
-  html += summaryCard('Active', activeCount, `/ ${AGENTS.length}`, 'Agents connected', null);
-  html += `</div>`;
+        function statusColorClass(pct) {
+            if (pct >= 85) return 'bg-rose-500 glow-rose';
+            if (pct >= 50) return 'bg-amber-500 glow-amber';
+            return 'bg-emerald-500 glow-emerald';
+        }
 
-  // Agent cards (always shown)
-  html += `<div class="agents-grid ${anim} d4">`;
-  AGENTS.forEach(id => { html += agentCard(id, state[id] || {status:'offline',error:'No data yet'}); });
-  html += `</div>`;
+        function statusTextColorClass(pct) {
+            if (pct >= 85) return 'text-rose-500';
+            if (pct >= 50) return 'text-amber-400';
+            return 'text-emerald-400';
+        }
 
-  // Chart (Codex daily breakdown)
-  const codex = state.codex;
-  if (codex && codex.daily_breakdown && codex.daily_breakdown.length > 0) {
-    html += `<div class="${anim} d5">${renderChart(codex.daily_breakdown)}</div>`;
-  }
+        function statusBorderColor(pct) {
+            if (pct >= 85) return 'rgba(244, 63, 94, 0.42)';
+            if (pct >= 50) return 'rgba(251, 191, 36, 0.42)';
+            return 'rgba(16, 185, 129, 0.38)';
+        }
 
-  document.getElementById('content').innerHTML = html;
-  bindChartEvents();
-  firstRender = false;
-}
+        function providerAccentTextClass(provider) {
+            if (provider === 'codex') return 'text-sky-400';
+            if (provider === 'claude') return 'text-orange-400';
+            return 'text-white';
+        }
 
-// ═══════════════════════════════════════════════════════════════
-// Component renderers
-// ═══════════════════════════════════════════════════════════════
-function renderSetup() {
-  return `
-    <div class="setup-banner">
-      <h2>Waiting for data&hellip;</h2>
-      <p>Open <a href="//${location.hostname}:5800" target="_blank">Firefox GUI (:5800)</a> and log in to all services:</p>
-      <div class="services">
-        <span><span class="svc-dot" style="background:var(--codex)"></span>chatgpt.com</span>
-        <span><span class="svc-dot" style="background:var(--kimi)"></span>kimi.com</span>
-        <span><span class="svc-dot" style="background:var(--claude)"></span>claude.ai</span>
-        <span><span class="svc-dot" style="background:var(--zai)"></span>z.ai</span>
-      </div>
-    </div>`;
-}
+        function statusSurfaceClass(pct) {
+            if (pct >= 85) return 'bg-rose-500/12 border-rose-500/20';
+            if (pct >= 50) return 'bg-amber-400/12 border-amber-400/20';
+            return 'bg-emerald-500/10 border-emerald-500/20';
+        }
 
-function summaryCard(label, value, unit, sub, status) {
-  const color = status ? statusColor(status) : 'var(--t1)';
-  return `
-    <div class="s-card">
-      <div class="s-label">${label}</div>
-      <div class="s-value" style="color:${color}">${value}<span class="s-unit">${unit}</span></div>
-      <div class="s-sub">${sub}</div>
-    </div>`;
-}
+        function render() {
+            if (!state) return;
+            const accounts = state.accounts || [];
+            const queuePriorityMap = buildQueuePriorityMap(accounts);
 
-function agentCard(id, data) {
-  if (!data) return '';
-  const c = COLORS[id];
-  const isErr = data.status === 'error' || data.status === 'offline';
-  const isStale = data.status === 'stale';
-  const cls = isErr ? ' offline' : '';
+            document.getElementById('statusDots').innerHTML = accounts.map(a => `
+                <div class="w-1.5 h-1.5 rounded-full ${a.status === 'ok' ? 'bg-emerald-500 shadow-[0_0_8px_#10b981]' : (a.status === 'offline' ? 'bg-white/20' : 'bg-red-500')}" title="${getAccountTitle(a)}: ${a.status}"></div>
+            `).join('');
+            
+            document.getElementById('lastFetch').textContent = state.last_fetch ? `Pulse: ${fmtTime(state.last_fetch)}` : 'Wait...';
 
-  let accent = isErr ? 'var(--off)' : c.solid;
-  let accentOp = isErr ? '0.3' : '0.6';
+            const total = accounts.length;
+            const okCount = accounts.filter(a => a.status === 'ok').length;
+            const sessionAvg = total > 0 ? Math.round(accounts.reduce((s, a) => s + (a.session?.usage_pct || 0), 0) / total) : 0;
+            const weeklyAvg = total > 0 ? Math.round(accounts.reduce((s, a) => s + (a.weekly?.usage_pct || 0), 0) / total) : 0;
+            const mismatches = accounts.filter(a => a.extra?.email_match === false).length;
 
-  let body = '';
-  if (isErr) {
-    const msg = data.status === 'offline' ? 'Agent offline \u2014 log in to connect' : 'Auth failed \u2014 reconnect needed';
-    body = `<div class="a-error"><div class="a-error-icon">\u26A0</div>${esc(msg)}</div>`;
-  } else {
-    const sessionSec = remainingSec(data.session);
-    const weeklySec = remainingSec(data.weekly);
-    body = usageBar('Session usage', data.session?.usage_pct || 0, sessionSec);
-    body += usageBar('Weekly usage', data.weekly?.usage_pct || 0, weeklySec);
-    if (isStale) {
-      body += `<div style="font-family:var(--mono);font-size:10px;color:var(--stale);margin-top:4px">\u25F7 Data may be stale: ${esc(data.error || 'fetch failed')}</div>`;
-    }
-  }
+            document.getElementById('summaryGrid').innerHTML = `
+                <div class="card-3d-cinematic px-4 py-3 flex flex-col justify-center min-h-[62px]">
+                    <span class="text-label text-[8px]">Active Nodes</span>
+                    <div class="text-xl font-black italic text-emerald-400 mt-0.5">${okCount} / ${total}</div>
+                </div>
+                <div class="card-3d-cinematic px-4 py-3 flex flex-col justify-center min-h-[62px]">
+                    <span class="text-label text-[8px]">Session Load</span>
+                    <div class="text-xl font-black italic text-emerald-400 mt-0.5">${sessionAvg}%</div>
+                </div>
+                <div class="card-3d-cinematic px-4 py-3 flex flex-col justify-center min-h-[62px]">
+                    <span class="text-label text-[8px]">Weekly Load</span>
+                    <div class="text-xl font-black italic text-emerald-400 mt-0.5">${weeklyAvg}%</div>
+                </div>
+                <div class="card-3d-cinematic px-4 py-3 flex flex-col justify-center min-h-[62px] ${mismatches > 0 ? 'border-rose-500/50' : ''}">
+                    <span class="text-label text-[8px]">Auth Alerts</span>
+                    <div class="text-xl font-black italic ${mismatches > 0 ? 'text-rose-500' : 'text-emerald-400'} mt-0.5">${mismatches}</div>
+                </div>
+            `;
 
-  let footer = '';
-  if (data.credits && !isErr) {
-    const bal = data.credits.balance != null ? data.credits.balance : '';
-    const txt = data.credits.has_credits ? `\u2B21 ${bal} credits` : '';
-    if (txt) footer = `<div class="a-footer">${txt}</div>`;
-  }
-  if (id === 'kimi' && data.weekly && !isErr) {
-    footer = `<div class="a-footer">\u2B21 ${data.weekly.used || 0} / ${data.weekly.limit || '?'} weekly requests</div>`;
-  }
-  if (id === 'claude' && data.models && !isErr) {
-    const s = data.models.sonnet || 0;
-    const o = data.models.opus || 0;
-    if (s > 0 || o > 0) {
-      footer = `<div class="a-footer">\u2B21 Sonnet ${s}% \u00B7 Opus ${o}%</div>`;
-    }
-  }
-  if (id === 'zai' && data.limits_detail && data.limits_detail.length > 0 && !isErr) {
-    const parts = data.limits_detail.map(l => `${esc(l.name)}: ${esc(l.used)}/${esc(l.total)}`).join(' \u00B7 ');
-    footer = `<div class="a-footer">\u2B21 ${parts}</div>`;
-  }
+            const resetList = accounts
+                .filter(a => a.status === 'ok' && a.session?.remaining_seconds !== null)
+                .sort((a,b) => (a.session?.remaining_seconds || 0) - (b.session?.remaining_seconds || 0))
+                .slice(0, 3);
 
-  const statusIcon = STATUS_ICONS[data.status] || '?';
-  const statusClr = statusColor(data.status);
-  const plan = esc(data.plan || '?');
+            if (resetList.length === 0) {
+                document.getElementById('resetsGrid').innerHTML = `
+                    <div class="col-span-3 text-center text-white/20 text-[10px] uppercase font-black tracking-widest py-4 bg-white/5 rounded-cinematic border border-dashed border-white/10">
+                        No active recovery sessions
+                    </div>
+                `;
+            } else {
+                document.getElementById('resetsGrid').innerHTML = resetList.map((r, i) => {
+                    const isReady = r.session?.remaining_seconds <= 0 || r.session?.usage_pct === 0;
+                    return `
+                        <div class="card-3d-cinematic px-4 py-2.5 flex flex-col justify-center gap-1 min-h-[74px]">
+                            <div class="flex justify-between items-center">
+                                <span class="text-label text-[8px] text-emerald-400">Prio #${i+1}</span>
+                                <span class="font-black italic text-[9px] uppercase truncate ml-2">${getAccountTitle(r)}</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-lg font-black italic ${isReady ? 'text-emerald-500' : 'text-white'}">
+                                    ${isReady ? 'READY' : fmtResetIn(r.session?.remaining_seconds)}
+                                </span>
+                                <div class="w-1/2 u-track">
+                                    <div class="u-fill ${isReady ? 'bg-emerald-500 glow-emerald w-full' : 'bg-white/20'}" 
+                                         style="width: ${isReady ? '100%' : '30%'}"></div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
 
-  return `
-    <div class="a-card${cls}">
-      <div class="a-accent" style="background:${accent};opacity:${accentOp}"></div>
-      <div class="a-header">
-        <div class="a-name">
-          ${dotHtml(id, data.status, 'md')}
-          <span class="a-name-text">${NAMES[id]}</span>
-          <span style="font-family:var(--mono);font-size:12px;color:${statusClr}">${statusIcon}</span>
-        </div>
-        <span class="a-badge" style="color:${c.solid};background:${c.muted}">${plan}</span>
-      </div>
-      <div class="a-body">${body}</div>
-      ${footer}
-    </div>`;
-}
+            document.getElementById('agentsGrid').innerHTML = accounts.map(a => {
+                const sPct = a.session?.usage_pct || 0;
+                const wPct = a.weekly?.usage_pct || 0;
+                const isOk = a.status === 'ok';
+                const accountTitle = getAccountTitle(a);
+                const profileBadge = getProfileBadge(a.profile);
+                const providerLabel = getProviderLabel(a.provider);
+                const sessionReset = getSessionResetLabel(a.session, sPct);
+                const sessionResetAt = fmtResetAt(a.session?.reset_at);
+                const weeklyReset = getWeeklyResetLabel(a.weekly);
+                const weeklyResetAt = fmtResetDayTime(a.weekly?.reset_at);
+                const priority = queuePriorityMap.has(a.id) ? `#${queuePriorityMap.get(a.id)}` : '--';
+                const sessionSurfaceClass = statusSurfaceClass(sPct);
+                const weeklySurfaceClass = statusSurfaceClass(wPct);
+                const sessionBorderColor = statusBorderColor(sPct);
+                const weeklyBorderColor = statusBorderColor(wPct);
+                const sessionTextClass = statusTextColorClass(sPct);
+                const providerAccentClass = providerAccentTextClass(a.provider);
+                const statusDotClass = a.status === 'ok'
+                    ? 'bg-emerald-500 shadow-[0_0_10px_#10b981]'
+                    : (a.status === 'offline' ? 'bg-white/25' : 'bg-rose-500 shadow-[0_0_10px_#f43f5e]');
 
-function usageBar(label, pct, resetSec) {
-  pct = Math.round(pct * 10) / 10;
-  const status = statusFromPct(pct);
-  const color = statusColor(status);
-  const resetTxt = fmtReset(resetSec);
-  return `
-    <div class="u-bar">
-      <div class="u-bar-top">
-        <span class="u-bar-label">${label}</span>
-        <div class="u-bar-vals">
-          <span class="u-bar-pct" style="color:${color}">${pct}%</span>
-          ${resetTxt ? `<span class="u-bar-reset">${resetTxt}</span>` : ''}
-        </div>
-      </div>
-      <div class="u-track">
-        <div class="u-fill" style="width:${Math.min(pct,100)}%;background:${color};box-shadow:0 0 8px ${color}30"></div>
-      </div>
-    </div>`;
-}
+                return `
+                    <div class="agent-card-panel card-3d-cinematic p-3 group flex flex-col justify-between h-full overflow-hidden relative">
+                        ${!isOk ? `<div class="absolute inset-0 bg-background/60 z-10 flex items-center justify-center">
+                            <div class="text-[10px] font-black italic uppercase tracking-[0.2em] px-3 py-1 bg-black/80 border border-white/10 rounded-full text-white/40">
+                                ${a.status === 'offline' ? 'No Session' : (a.error || 'Check Login')}
+                            </div>
+                        </div>` : ''}
 
-function renderChart(data) {
-  // Normalize: accept array of numbers or objects with value/percentage key
-  const points = data.slice(-14).map((d, i) => {
-    if (typeof d === 'number') return { day: `${i + 1}`, value: d };
-    if (d.value != null) return { day: d.day || d.date || `${i + 1}`, value: d.value };
-    if (d.percentage != null) return { day: d.day || d.date || `${i + 1}`, value: d.percentage };
-    return { day: `${i + 1}`, value: 0 };
-  });
+                        <div class="grid grid-cols-[38px_minmax(0,1fr)] gap-2.5 h-full">
+                            <div class="agent-rail-stack agent-rail shrink-0">
+                                <div class="agent-rail-top metric-surface-3d rounded-2xl px-1.5 py-2.5 flex items-start justify-center ${sessionSurfaceClass}" style="border-color:${sessionBorderColor};">
+                                    <span class="text-[10px] font-black uppercase tracking-[0.18em] ${sessionTextClass}">${profileBadge}</span>
+                                </div>
+                                <div class="agent-rail-bottom metric-surface-3d rounded-2xl px-1.5 py-2 flex items-center justify-center ${weeklySurfaceClass}" style="border-color:${weeklyBorderColor};">
+                                    <span class="w-2 h-2 rounded-full ${statusColorClass(wPct)}"></span>
+                                </div>
+                            </div>
 
-  if (!points.length) return '';
-  const max = Math.max(...points.map(p => p.value), 1);
+                            <div class="min-w-0 flex flex-col ${!isOk ? 'opacity-30' : ''}">
+                                <div class="min-w-0">
+                                    <div class="flex items-center justify-between gap-2 mb-0.5">
+                                        <div class="text-label text-[8px] opacity-60">${providerLabel} Account</div>
+                                        <div class="plan-badge px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[9px] font-black uppercase tracking-[0.14em] text-white/55 shrink-0">${a.plan || 'Unknown'}</div>
+                                    </div>
+                                    <h3 class="agent-title font-black italic tracking-[-0.05em] uppercase leading-tight ${providerAccentClass} group-hover:text-emerald-400 transition-colors truncate">${accountTitle}</h3>
+                                </div>
 
-  let bars = '', labels = '';
-  points.forEach((p, i) => {
-    const hPct = (p.value / max) * 100;
-    const st = statusFromPct(p.value);
-    const clr = statusColor(st);
-    bars += `
-      <div class="chart-col" data-idx="${i}">
-        <div class="chart-tooltip" style="display:none;bottom:calc(${hPct}% + 24px);color:${clr}">${p.value}%</div>
-        <div class="chart-bar" style="height:${hPct}%;background:${clr}80"></div>
-      </div>`;
-    const short = String(p.day).split(' ')[0];
-    labels += `<div class="chart-label" data-idx="${i}">${short}</div>`;
-  });
+                                <div class="grid grid-cols-2 gap-2 mt-2.5">
+                                    <div class="metric-box-primary metric-surface-3d rounded-2xl">
+                                        <div class="text-label text-[7px]">Reset 5h</div>
+                                        <div class="metric-value-primary font-black italic tracking-[-0.06em] text-white mt-1">${sessionReset}</div>
+                                    </div>
+                                    <div class="metric-box-primary metric-surface-3d rounded-2xl">
+                                        <div class="text-label text-[7px]">Reset At</div>
+                                        <div class="metric-value-secondary font-black italic tracking-[-0.05em] text-emerald-300 mt-2">${sessionResetAt}</div>
+                                    </div>
+                                </div>
 
-  return `
-    <div class="chart-box">
-      <div class="chart-header">
-        <div class="chart-title">${dotHtml('codex','ok','sm')} Codex \u2014 Daily Usage</div>
-        <span class="chart-sub">Last ${points.length} days</span>
-      </div>
-      <div class="chart-bars" id="chartBars">${bars}</div>
-      <div class="chart-labels" id="chartLabels">${labels}</div>
-    </div>`;
-}
+                                <div class="grid grid-cols-3 gap-2 mt-2">
+                                    <div class="metric-box-tertiary metric-surface-3d rounded-2xl">
+                                        <div class="text-label text-[7px]">Week In</div>
+                                        <div class="metric-value-tertiary font-black italic text-white mt-1">${weeklyReset}</div>
+                                    </div>
+                                    <div class="metric-box-tertiary metric-surface-3d rounded-2xl">
+                                        <div class="text-label text-[7px]">Week Reset</div>
+                                        <div class="metric-value-tertiary font-black italic text-white mt-1">${weeklyResetAt}</div>
+                                    </div>
+                                    <div class="metric-box-tertiary metric-surface-3d rounded-2xl">
+                                        <div class="text-label text-[7px]">Priority</div>
+                                        <div class="metric-value-tertiary font-black italic text-emerald-300 mt-1">${priority}</div>
+                                    </div>
+                                </div>
 
-function bindChartEvents() {
-  const bars = document.getElementById('chartBars');
-  if (!bars) return;
-  bars.addEventListener('mouseover', e => {
-    const col = e.target.closest('.chart-col');
-    if (!col) return;
-    const tip = col.querySelector('.chart-tooltip');
-    const bar = col.querySelector('.chart-bar');
-    if (tip) tip.style.display = 'block';
-    if (bar) {
-      bar.style.background = bar.style.background.replace('80', '');
-      bar.style.boxShadow = `0 0 12px ${statusColor(statusFromPct(parseFloat(col.querySelector('.chart-tooltip')?.textContent)))}30`;
-    }
-  });
-  bars.addEventListener('mouseout', e => {
-    const col = e.target.closest('.chart-col');
-    if (!col) return;
-    const tip = col.querySelector('.chart-tooltip');
-    const bar = col.querySelector('.chart-bar');
-    if (tip) tip.style.display = 'none';
-    if (bar) {
-      const clr = bar.style.background.replace(/[^#\w]/g, '');
-      bar.style.background = statusColor(statusFromPct(parseFloat(col.querySelector('.chart-tooltip')?.textContent))) + '80';
-      bar.style.boxShadow = 'none';
-    }
-  });
-}
+                                <div class="flex-1 flex flex-col justify-end gap-2.5 mt-2.5">
+                                    <div class="u-bar">
+                                        <div class="flex justify-between items-baseline mb-1">
+                                            <span class="text-label text-[8px]">Session</span>
+                                            <span class="font-black italic text-emerald-400 text-xs">${sPct}%</span>
+                                        </div>
+                                        <div class="u-track h-1">
+                                            <div class="u-fill ${statusColorClass(sPct)}" style="width: ${sPct}%"></div>
+                                        </div>
+                                    </div>
 
-// ═══════════════════════════════════════════════════════════════
-// Init
-// ═══════════════════════════════════════════════════════════════
-fetchData();
-// Update countdowns every 60s
-setInterval(() => { if (state) render(); }, 60000);
-</script>
+                                    <div class="u-bar">
+                                        <div class="flex justify-between items-baseline mb-1">
+                                            <span class="text-label text-[8px] opacity-40">Weekly</span>
+                                            <span class="font-black italic text-xs ${statusTextColorClass(wPct)}">${wPct}%</span>
+                                        </div>
+                                        <div class="u-track h-1 opacity-60">
+                                            <div class="u-fill ${statusColorClass(wPct)}" style="width: ${wPct}%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            scheduleViewportFit();
+        }
+
+
+        window.addEventListener('resize', scheduleViewportFit);
+        window.addEventListener('load', scheduleViewportFit);
+        if (document.fonts?.ready) {
+            document.fonts.ready.then(scheduleViewportFit);
+        }
+
+        fetchData();
+        setInterval(fetchData, 30000);
+    </script>
 </body>
 </html>

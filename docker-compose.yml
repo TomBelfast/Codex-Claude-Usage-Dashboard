@@ -1,10 +1,58 @@
 services:
-  firefox:
+  firefox_1:
     image: jlesage/firefox:latest
     ports:
-      - "5800:5800"
+      - "5801:5800"
     volumes:
-      - firefox_data:/config
+      - firefox_1_data:/config
+    environment:
+      - TZ=Europe/Warsaw
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:5800 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  firefox_2:
+    image: jlesage/firefox:latest
+    ports:
+      - "5802:5800"
+    volumes:
+      - firefox_2_data:/config
+    environment:
+      - TZ=Europe/Warsaw
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:5800 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  firefox_3:
+    image: jlesage/firefox:latest
+    ports:
+      - "5803:5800"
+    volumes:
+      - firefox_3_data:/config
+    environment:
+      - TZ=Europe/Warsaw
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:5800 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  firefox_4:
+    image: jlesage/firefox:latest
+    ports:
+      - "5804:5800"
+    volumes:
+      - firefox_4_data:/config
     environment:
       - TZ=Europe/Warsaw
     restart: unless-stopped
@@ -20,16 +68,29 @@ services:
     ports:
       - "8777:8777"
     volumes:
-      - firefox_data:/firefox:ro
+      - firefox_1_data:/firefox/firefox_1:ro
+      - firefox_2_data:/firefox/firefox_2:ro
+      - firefox_3_data:/firefox/firefox_3:ro
+      - firefox_4_data:/firefox/firefox_4:ro
+      - ./config:/app/config:ro
     environment:
       - TZ=Europe/Warsaw
       - REFRESH_INTERVAL=300
       - DEBUG=false
-      - ZAI_API_KEY=${ZAI_API_KEY:-}
+      - ACCOUNTS_CONFIG=/app/config/accounts.json
     depends_on:
-      firefox:
+      firefox_1:
+        condition: service_healthy
+      firefox_2:
+        condition: service_healthy
+      firefox_3:
+        condition: service_healthy
+      firefox_4:
         condition: service_healthy
     restart: unless-stopped
 
 volumes:
-  firefox_data:
+  firefox_1_data:
+  firefox_2_data:
+  firefox_3_data:
+  firefox_4_data:

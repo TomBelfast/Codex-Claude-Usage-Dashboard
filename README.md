@@ -1,137 +1,186 @@
-# Agent Stats
+# Agent Usage Dashboard
 
-Self-hosted dashboard for monitoring usage limits across AI coding assistants: **OpenAI Codex**, **Kimi Code**, **Claude**, and **Z-AI**.
+Self-hosted monitoring dashboard optimized for visual efficiency and real-time management of `OpenAI Codex` and `Claude` accounts.
 
-A Docker stack with two containers: a Firefox browser (noVNC) that keeps your sessions alive, and a Python backend that reads cookies from Firefox, queries each service's API, and serves a real-time dashboard.
+`v2` (Current) is optimized for visual excellence:
+
+- **Full-Screen Layout**: Zero-scroll interface (100vh) designed for head-up monitoring (3x2 grid).
+- **Vivid Progress Monitoring**: High-intensity colors with dynamic thresholding.
+- **Smart Reset Ranking**: Automatic priority queue of account resets with visual progress indicators.
+- **Multi-Instance Isolation**: 4 isolated Firefox containers mapping sessions to specific AI profiles.
 
 ![Dashboard](docs/screenshot.png)
 
 ## Features
 
-- Unified view of session and weekly usage across 4 AI assistants
-- Automatic cookie-based authentication (no manual token management)
-- Real-time usage bars with color-coded thresholds (ok / warning / critical)
-- Stale data detection — shows last known data when a service is unreachable
-- Codex daily usage chart (last 14 days)
-- Dark theme, zero JavaScript frameworks, single-file frontend
-- Background polling with configurable refresh interval
-
-## Architecture
-
-```
-┌──────────────────────────────────────────────────────────┐
-│  Docker Host                                              │
-│                                                           │
-│  ┌─────────────┐    shared volume     ┌────────────────┐  │
-│  │   Firefox    │   firefox_data      │   Dashboard     │  │
-│  │  (noVNC)     │──────────────────→  │  (Python/Flask) │  │
-│  │  :5800       │   cookies.sqlite    │  :8777          │  │
-│  └─────────────┘                      └───────┬────────┘  │
-│        ↑                                      │           │
-│   user logs in                                ↓           │
-│   to services                          External APIs      │
-│                                     chatgpt.com, kimi.com │
-│                                     claude.ai, z.ai       │
-└──────────────────────────────────────────────────────────┘
-```
-
-See [docs/architecture.md](docs/architecture.md) for details.
+- **Responsive 100vh Grid**: Perfectly fits any screen without scrolling (optimized for 3x2 account layout).
+- **Vivid Usage Bars**: Color-coded limits (0-33% Green, 34-66% Yellow, 67-100% Red) with increasing intensity and glow as limits are approached.
+- **Dynamic Reset Ranking**: 
+    - Top 3 upcoming resets ranked #1, #2, #3.
+    - Solid background progress bars filling as reset approaches.
+    - Heat-map color interpolation (Red → Yellow → Green) showing readiness at a glance.
+- **Isolated Firefox sessions**: Separate containers for persistent login states.
+- **Account-level mapping**: Easy configuration of mappings between Firefox profiles and AI providers.
+- **Manual refresh**: Endpoint for immediate data synchronization.
 
 ## Quick Start
 
 ### Prerequisites
 
-- Docker and Docker Compose
-- (Optional) Z-AI API key — see [Configuration](#configuration)
+- Docker Desktop / Docker Engine
+- Docker Compose
 
 ### Setup
 
+1. Edit [`config/accounts.json`](config/accounts.json) and set your real email addresses.
+2. Start the stack:
+
 ```bash
-# Clone the repository
-git clone https://github.com/konradozog-debug/AgentsUsageDashboard.git
-cd AgentsUsageDashboard
-
-# Copy and edit environment variables
-cp .env.example .env
-# Edit .env if you want Z-AI monitoring (add your API key)
-
-# Build and start
 docker compose up -d --build
 ```
 
-### First Run
+3. Open the Firefox noVNC sessions and log in:
+   - `http://localhost:5801` → `firefox_1`
+   - `http://localhost:5802` → `firefox_2`
+   - `http://localhost:5803` → `firefox_3`
+   - `http://localhost:5804` → `firefox_4`
+4. Open `http://localhost:8777` to see the dashboard.
 
-1. Open **http://localhost:5800** — this is the Firefox browser GUI (noVNC)
-2. Log in to the services you want to monitor:
-   - [chatgpt.com](https://chatgpt.com) (for Codex)
-   - [kimi.com](https://kimi.com) (for Kimi Code)
-   - [claude.ai](https://claude.ai) (for Claude)
-3. Open **http://localhost:8777** — the dashboard will start showing data within 5 minutes
+## Live Visual Dev Mode
 
-That's it. Firefox keeps the sessions alive, and the dashboard reads cookies automatically.
+Use this mode when you are iterating on layout, colors, spacing, or small Flask/UI changes and want them visible immediately without rebuilding the image each time.
+
+Start live mode for the dashboard service only:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d dashboard
+```
+
+What updates immediately:
+
+- `dashboard/dashboard.html`
+- `dashboard/cinematic.html`
+- Python files inside `dashboard/` via `gunicorn --reload`
+
+Workflow:
+
+1. Keep Firefox containers running as usual.
+2. Edit files in `dashboard/`.
+3. Refresh `http://localhost:8777`.
+4. For Python changes, wait a moment for Gunicorn to reload automatically.
+
+When you still need a full rebuild:
+
+- `dashboard/requirements.txt`
+- `dashboard/Dockerfile`
+- `docker-compose.yml`
+- `docker-compose.dev.yml`
+- any dependency or base image change
+
+Return to the normal rebuilt container:
+
+```bash
+docker compose up -d --build dashboard
+```
+
+Or rebuild the whole stack:
+
+```bash
+docker compose up -d --build
+```
+
+Important:
+
+- do not run `python dashboard/server.py` in parallel with Docker
+- the live mode mounts `./dashboard` into the container, so edits are read directly from your working tree
+- current visual changes should be made in the files actually served by Flask, mainly `dashboard/dashboard.html` and `dashboard/cinematic.html`
+
+### Suggested Mapping
+
+- `firefox_1` → `Codex 1 + Claude 1`
+- `firefox_2` → `Codex 2 + Claude 2`
+- `firefox_3` → `Codex 3`
+- `firefox_4` → `Codex 4`
+
+You can change that mapping in [`config/accounts.json`](config/accounts.json) without touching code.
 
 ## Configuration
 
-All configuration is via environment variables in `.env` (or `docker-compose.yml`):
+The main runtime config is [`config/accounts.json`](config/accounts.json):
+
+```json
+{
+  "accounts": [
+    {
+      "id": "codex_1",
+      "provider": "codex",
+      "label": "Codex 1",
+      "profile": "firefox_1",
+      "expected_email": "codex1@example.com",
+      "enabled": true
+    }
+  ]
+}
+```
+
+Supported values:
+
+- `provider`: `codex` or `claude`
+- `profile`: `firefox_1` to `firefox_4`
+
+Optional environment overrides:
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `ZAI_API_KEY` | _(empty)_ | Z-AI API key in `id.secret` format ([get one here](https://z.ai/manage-apikey/apikey-list)) |
 | `REFRESH_INTERVAL` | `300` | Data refresh interval in seconds |
-| `DEBUG` | `false` | Enable `/api/cookies` debug endpoint |
-| `TZ` | `Europe/Warsaw` | Timezone for timestamps |
+| `DEBUG` | `false` | Enables `/api/cookies` |
+| `TZ` | `Europe/Warsaw` | Timezone inside containers |
+| `ACCOUNTS_CONFIG` | `/app/config/accounts.json` | Path to account config inside dashboard container |
 
 ## API Endpoints
-
-The dashboard exposes:
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
 | `/` | GET | Dashboard UI |
-| `/api/data` | GET | Current cached data (JSON) |
-| `/api/refresh` | GET | Force immediate data refresh |
-| `/api/cookies` | GET | Cookie diagnostics (requires `DEBUG=true`) |
-
-For details on the external APIs used, see [docs/api-endpoints.md](docs/api-endpoints.md).
+| `/api/data` | GET | Current cached data |
+| `/api/refresh` | GET | Force an immediate refresh |
+| `/api/cookies` | GET | Cookie diagnostics (`DEBUG=true`) |
 
 ## Security Notes
 
-This dashboard is designed for **private, self-hosted use** on a trusted network.
+This project is intended for private, trusted environments.
 
-- **No authentication** — all endpoints are open. Place behind a reverse proxy with auth (e.g., Nginx + basic auth, Caddy, Authelia) or access via VPN/Tailscale if exposed beyond localhost.
-- **Port 5800** (Firefox noVNC) gives full browser access to your logged-in sessions. Never expose it to the public internet.
-- **Port 8777** shows your usage data. Restrict access as needed.
+- `:5801` to `:5804` give full browser access to logged-in accounts
+- `:8777` exposes account usage and configured emails
+- do not publish these ports directly to the public internet
 
 ## Troubleshooting
 
-- **No data showing?** Open `:5800`, check you're logged in to all services
-- **Debug cookies:** Set `DEBUG=true` in `.env`, restart, check `http://localhost:8777/api/cookies`
-- **Force refresh:** Visit `http://localhost:8777/api/refresh`
-- **Z-AI not working?** Verify your API key format is `id.secret` (two parts separated by a dot)
-- **Stale data?** Session expired — re-login via Firefox GUI (`:5800`)
+- No data: open the matching Firefox window and verify the account is still logged in
+- Wrong email shown: check [`config/accounts.json`](config/accounts.json) and relogin if needed
+- Stale tile: the session likely expired; relogin only in the affected Firefox
+- Cookie debug: set `DEBUG=true`, restart, then open `/api/cookies`
+- Different data on `localhost` vs public domain: make sure no extra local process like `python dashboard/server.py` is running on port `8777`
+
+## Deferred Integrations
+
+`Cursor Pro` and `Antigravity` are intentionally deferred from `v1`.
+
+- Cursor official sources reviewed on `2026-04-19` support team/admin APIs, but no confirmed public usage API for individual Pro accounts was found
+- Antigravity official sources reviewed on `2026-04-19` confirm quota behavior, but no confirmed public individual usage API suitable for a reliable integration was found
+
+Details are recorded in:
+
+- [docs/superpowers/specs/2026-04-19-multi-account-dashboard-design.md](docs/superpowers/specs/2026-04-19-multi-account-dashboard-design.md)
+- [docs/superpowers/plans/2026-04-19-multi-account-dashboard.md](docs/superpowers/plans/2026-04-19-multi-account-dashboard.md)
 
 ## Documentation
 
-- [API Endpoints](docs/api-endpoints.md) — full request/response specs for all monitored services
-- [Architecture](docs/architecture.md) — data flow diagram and component overview
-- [Cookie Flow](docs/cookie-flow.md) — how Firefox cookie reading works
-- [Design System](docs/design-system.md) — UI design tokens and component specs
-
-## Tech Stack
-
-- **Backend:** Python 3.12, Flask, gunicorn (gthread), curl_cffi
-- **Frontend:** Vanilla HTML/CSS/JS (single file, no build step)
-- **Infrastructure:** Docker Compose, jlesage/firefox (noVNC)
-- **Cookie reading:** SQLite (Firefox cookie/localStorage databases)
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+- [Architecture](docs/architecture.md)
+- [Cookie Flow](docs/cookie-flow.md)
+- [API Endpoints](docs/api-endpoints.md)
+- [Design System](docs/design-system.md)
 
 ## License
 
-This project is licensed under the MIT License — see [LICENSE](LICENSE) for details.
+MIT. See [LICENSE](LICENSE).

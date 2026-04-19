@@ -2,17 +2,24 @@
 
 ## 1. Design Tokens
 
-### Semantic Colors
+### Semantic Colors (V2 Vivid Logic)
 
-Functional colors, not decorative — depend on metric value:
+Functional colors with increasing intensity and glow effects:
 
-| Token | When | Meaning |
-|---|---|---|
-| `status-ok` | <40% usage | Metric within normal range |
-| `status-warn` | 40–70% usage | Approaching limit |
-| `status-critical` | >70% usage | Near/at limit |
-| `status-offline` | No data | Agent not responding |
-| `status-stale` | Data older than 2× refresh interval | Data may be outdated |
+| Token | Range | Meaning | HEX Example |
+|---|---|---|---|
+| `status-ok` | 0-33% | Safe range / Low usage | `#00ff88` |
+| `status-warn` | 34-66% | Warning / Medium usage | `#ffee00` |
+| `status-critical` | 67-100% | Critical / High usage | `#ff3131` |
+| `status-offline` | No data | Auth failed or container down | `#444444` |
+
+### Reset Progress (V2 Heat-map)
+
+Dynamic solid background layer for reset items (5h window):
+- **Red** (`0% progress`): Long wait remaining.
+- **Yellow** (`50% progress`): Halfway to reset.
+- **Green** (`100% progress`): Account ready to use.
+
 
 ### Agent Identity Colors
 

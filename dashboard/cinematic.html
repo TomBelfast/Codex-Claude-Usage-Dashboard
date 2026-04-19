@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinematic Matrix - Agent Stats</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Montserrat:ital,wght@1,900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        background: "#0c0d0e", // Głębsza czerń Matrix
+                        primary: "#10b981",    // Emerald 500
+                        emerald: {
+                            400: "#34d399",
+                            500: "#10b981",
+                            600: "#059669",
+                            800: "#065f46",
+                        }
+                    },
+                    borderRadius: {
+                        'cinematic': '0.75rem', // Przymusowy radius 12px
+                    }
+                },
+            },
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer base {
+            body { 
+                @apply bg-[#0c0d0e] text-white antialiased overflow-x-hidden min-h-screen; 
+                background-image: radial-gradient(circle at 50% -20%, #065f4633, transparent 70%);
+            }
+        }
+        @layer utilities {
+            /* KARTA 3D - Główny element wizualny */
+            .card-3d-cinematic {
+                background: #1a1a1a;
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                border-radius: 0.75rem !important;
+                perspective: 1000px;
+                transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+                box-shadow:
+                    inset 0 1px 2px rgba(255, 255, 255, 0.2),
+                    inset 0 -6px 20px rgba(0, 0, 0, 0.4),
+                    0 10px 40px rgba(0, 0, 0, 0.5);
+            }
+            .card-3d-cinematic:hover {
+                transform: translateY(-10px) rotateX(8deg);
+                box-shadow:
+                    0 40px 80px rgba(0, 0, 0, 0.6),
+                    0 0 50px rgba(16, 185, 129, 0.2);
+                border-color: rgba(16, 185, 129, 0.5);
+            }
+            /* TYTUŁY - Emerald Gradient Black Italic */
+            .text-title {
+                font-family: 'Montserrat', sans-serif;
+                @apply font-black italic uppercase tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 via-emerald-500 to-emerald-800;
+                filter: drop-shadow(0 4px 6px rgba(16, 185, 129, 0.2));
+            }
+            /* ETYKIETY - Małe, szeroki tracking */
+            .text-label {
+                @apply text-[11px] font-black uppercase tracking-[0.3em] text-white/40 leading-tight;
+            }
+            /* PRZYCISK 3D */
+            .button-3d {
+                @apply card-3d-cinematic px-6 py-3 font-black uppercase italic tracking-widest text-emerald-400 text-sm flex items-center gap-2;
+                background: rgba(16, 185, 129, 0.1);
+                text-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+            }
+            
+            /* PROGRESS BARS */
+            .u-track { @apply h-1.5 bg-white/5 rounded-full overflow-hidden; }
+            .u-fill { @apply h-full rounded-full transition-all duration-700 ease-out; }
+            
+            .glow-emerald { box-shadow: 0 0 15px rgba(16, 185, 129, 0.4); }
+            .glow-amber { box-shadow: 0 0 15px rgba(245, 158, 11, 0.4); }
+            .glow-rose { box-shadow: 0 0 15px rgba(244, 63, 94, 0.4); }
+        }
+        
+        .spinning { animation: spin 1s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        
+        /* Grid Layout Fixes */
+        .agents-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+        @media (max-width: 1200px) { .agents-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 768px) { .agents-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body class="p-8">
+    <div class="max-w-[1600px] mx-auto">
+        <header class="flex justify-between items-end mb-12">
+            <div>
+                <span class="text-label">Central Intelligence</span>
+                <h1 class="text-title text-6xl -mt-1">Agent Stats</h1>
+            </div>
+            <div class="flex items-center gap-6">
+                <div id="statusDots" class="flex gap-3"></div>
+                <div class="text-right">
+                    <span class="text-label" id="lastFetch">---</span>
+                    <button class="button-3d mt-2 active:scale-95 transition-transform" id="refreshBtn" onclick="manualRefresh()">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <!-- Summary Stats -->
+            <div class="grid grid-cols-4 gap-6 mb-12" id="summaryGrid">
+                <!-- Data will be injected here -->
+            </div>
+
+            <!-- Resets Ranking -->
+            <section class="mb-12">
+                <div class="flex items-center gap-4 mb-6">
+                    <span class="text-label">Upcoming Recovery</span>
+                    <div class="h-px bg-white/10 flex-1"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-6" id="resetsGrid">
+                    <!-- Data will be injected here -->
+                </div>
+            </section>
+
+            <!-- Accounts Grid -->
+            <div class="agents-grid" id="agentsGrid">
+                <!-- Data will be injected here -->
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let state = null;
+        let isRefreshing = false;
+
+        async function fetchData() {
+            try {
+                const res = await fetch('/api/data');
+                state = await res.json();
+                render();
+            } catch (e) { console.error("Fetch failed", e); }
+        }
+
+        async function manualRefresh() {
+            if (isRefreshing) return;
+            isRefreshing = true;
+            document.getElementById('refreshBtn').querySelector('svg').classList.add('spinning');
+            try { await fetch('/api/refresh', { method: 'POST' }); await fetchData(); } catch(e) {}
+            isRefreshing = false;
+            document.getElementById('refreshBtn').querySelector('svg').classList.remove('spinning');
+        }
+
+        function fmtTime(ts) {
+            if (!ts) return '---';
+            const d = new Date(ts);
+            return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function fmtResetIn(sec) {
+            if (sec == null || sec <= 0) return 'READY';
+            const h = Math.floor(sec / 3600);
+            const m = Math.floor((sec % 3600) / 60);
+            return h > 0 ? `${h}H ${m}M` : `${m}M`;
+        }
+
+        function statusColorClass(pct) {
+            if (pct >= 85) return 'bg-rose-500 glow-rose';
+            if (pct >= 50) return 'bg-amber-500 glow-amber';
+            return 'bg-emerald-500 glow-emerald';
+        }
+
+        function getLabel(a) {
+            if (a.provider === 'claude' && a.expected_email) {
+                const prefix = a.expected_email.split('@')[0];
+                return `CLAUDE (${prefix})`;
+            }
+            return a.label || a.id;
+        }
+
+        function render() {
+            if (!state) return;
+            const accounts = state.accounts || [];
+
+            document.getElementById('statusDots').innerHTML = accounts.map(a => `
+                <div class="w-2 h-2 rounded-full ${a.status === 'ok' ? 'bg-emerald-500 shadow-[0_0_8px_#10b981]' : 'bg-red-500'}" title="${getLabel(a)}"></div>
+            `).join('');
+            
+            document.getElementById('lastFetch').textContent = `System Pulse: ${fmtTime(state.last_fetch)}`;
+
+            const total = accounts.length;
+            const okCount = accounts.filter(a => a.status === 'ok').length;
+            const sessionAvg = Math.round(accounts.reduce((s, a) => s + (a.session?.usage_pct || 0), 0) / (total || 1));
+            const weeklyAvg = Math.round(accounts.reduce((s, a) => s + (a.weekly?.usage_pct || 0), 0) / (total || 1));
+            const mismatches = accounts.filter(a => a.extra?.email_match === false).length;
+
+            document.getElementById('summaryGrid').innerHTML = `
+                <div class="card-3d-cinematic p-6">
+                    <span class="text-label">Active Nodes</span>
+                    <div class="text-3xl font-black italic text-emerald-400 mt-2">${okCount} / ${total}</div>
+                </div>
+                <div class="card-3d-cinematic p-6">
+                    <span class="text-label">Session Load</span>
+                    <div class="text-3xl font-black italic text-emerald-400 mt-2">${sessionAvg}%</div>
+                </div>
+                <div class="card-3d-cinematic p-6">
+                    <span class="text-label">Weekly Load</span>
+                    <div class="text-3xl font-black italic text-emerald-400 mt-2">${weeklyAvg}%</div>
+                </div>
+                <div class="card-3d-cinematic p-6 ${mismatches > 0 ? 'border-rose-500/50' : ''}">
+                    <span class="text-label">Auth Alerts</span>
+                    <div class="text-3xl font-black italic ${mismatches > 0 ? 'text-rose-500' : 'text-emerald-400'} mt-2">${mismatches}</div>
+                </div>
+            `;
+
+            const resetList = accounts
+                .filter(a => a.session?.remaining_seconds !== null)
+                .sort((a,b) => (a.session?.remaining_seconds || 0) - (b.session?.remaining_seconds || 0))
+                .slice(0, 3);
+
+            document.getElementById('resetsGrid').innerHTML = resetList.map((r, i) => {
+                const isReady = r.session?.remaining_seconds <= 0 || r.session?.usage_pct === 0;
+                return `
+                    <div class="card-3d-cinematic p-5 flex flex-col gap-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-label text-emerald-400">Prio #${i+1}</span>
+                            <span class="font-black italic text-xs">${getLabel(r)}</span>
+                        </div>
+                        <div class="text-2xl font-black italic ${isReady ? 'text-emerald-500' : 'text-white'}">
+                            ${isReady ? 'READY' : fmtResetIn(r.session?.remaining_seconds)}
+                        </div>
+                        <div class="u-track">
+                            <div class="u-fill ${isReady ? 'bg-emerald-500 glow-emerald w-full' : 'bg-white/20'}" 
+                                 style="width: ${isReady ? '100%' : '30%'}"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('agentsGrid').innerHTML = accounts.map(a => {
+                const sPct = a.session?.usage_pct || 0;
+                const wPct = a.weekly?.usage_pct || 0;
+                const isReady = sPct === 0;
+                const label = getLabel(a);
+
+                return `
+                    <div class="card-3d-cinematic p-8 group">
+                        <div class="flex justify-between items-start mb-6">
+                            <div>
+                                <span class="text-label">${a.provider}</span>
+                                <h3 class="text-2xl font-black italic tracking-tighter uppercase group-hover:text-emerald-400 transition-colors mt-1">${label}</h3>
+                            </div>
+                            <div class="px-3 py-1 bg-white/5 rounded-full text-[10px] font-black uppercase tracking-widest text-white/50 border border-white/10">
+                                ${a.profile}
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div>
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <span class="text-label text-[9px]">Session Utilization</span>
+                                    <span class="font-black italic text-emerald-400">${sPct}%</span>
+                                </div>
+                                <div class="u-track">
+                                    <div class="u-fill ${statusColorClass(sPct)}" style="width: ${sPct}%"></div>
+                                </div>
+                                <div class="text-[10px] text-white/40 mt-2 flex justify-between">
+                                    <span>${a.plan || 'Standard'}</span>
+                                    <span>${isReady ? 'Ready' : 'Reset: ' + fmtResetIn(a.session?.remaining_seconds)}</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between items-baseline mb-2">
+                                    <span class="text-label text-[9px]">Weekly Quota</span>
+                                    <span class="font-black italic text-white/60">${wPct}%</span>
+                                </div>
+                                <div class="u-track opacity-50">
+                                    <div class="u-fill bg-white" style="width: ${wPct}%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 pt-6 border-t border-white/5 flex justify-between items-center">
+                            <span class="text-[10px] font-mono text-white/30">${a.extra?.email || 'N/A'}</span>
+                            <div class="flex gap-1">
+                                ${a.extra?.models ? Object.keys(a.extra.models).map(m => `
+                                    <span class="text-[8px] px-1.5 py-0.5 rounded bg-white/5 text-white/40 border border-white/10 uppercase">${m}</span>
+                                `).join('') : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        fetchData();
+        setInterval(fetchData, 30000);
+    </script>
+</body>
+</html>

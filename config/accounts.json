@@ -1,0 +1,52 @@
+{
+  "accounts": [
+    {
+      "id": "codex_1",
+      "provider": "codex",
+      "label": "Codex 1",
+      "profile": "firefox_1",
+      "expected_email": "ulkapasieka@gmail.com",
+      "enabled": true
+    },
+    {
+      "id": "claude_1",
+      "provider": "claude",
+      "label": "Claude 1",
+      "profile": "firefox_1",
+      "expected_email": "tomaszpasiekauk@gmail.com",
+      "enabled": true
+    },
+    {
+      "id": "codex_2",
+      "provider": "codex",
+      "label": "Codex 2",
+      "profile": "firefox_2",
+      "expected_email": "aiwbiznesiepl@gmail.com",
+      "enabled": true
+    },
+    {
+      "id": "claude_2",
+      "provider": "claude",
+      "label": "Claude 2",
+      "profile": "firefox_2",
+      "expected_email": "aiwbiznesiepl@gmail.com",
+      "enabled": true
+    },
+    {
+      "id": "codex_3",
+      "provider": "codex",
+      "label": "Codex 3",
+      "profile": "firefox_3",
+      "expected_email": "zanzibooking@gmail.com",
+      "enabled": true
+    },
+    {
+      "id": "codex_4",
+      "provider": "codex",
+      "label": "Codex 4",
+      "profile": "firefox_4",
+      "expected_email": "belfasthomemakeover@gmail.com",
+      "enabled": true
+    }
+  ]
+}

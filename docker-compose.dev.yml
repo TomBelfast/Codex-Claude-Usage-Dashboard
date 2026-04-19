@@ -1,0 +1,10 @@
+services:
+  dashboard:
+    command: ["gunicorn", "--reload", "-b", "0.0.0.0:8777", "-w", "1", "--threads", "2", "server:app"]
+    volumes:
+      - firefox_1_data:/firefox/firefox_1:ro
+      - firefox_2_data:/firefox/firefox_2:ro
+      - firefox_3_data:/firefox/firefox_3:ro
+      - firefox_4_data:/firefox/firefox_4:ro
+      - ./config:/app/config:ro
+      - ./dashboard:/app
