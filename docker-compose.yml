@@ -63,6 +63,38 @@ services:
       retries: 5
       start_period: 30s
 
+  firefox_5:
+    image: jlesage/firefox:latest
+    ports:
+      - "5805:5800"
+    volumes:
+      - firefox_5_data:/config
+    environment:
+      - TZ=Europe/Warsaw
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:5800 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  firefox_6:
+    image: jlesage/firefox:latest
+    ports:
+      - "5806:5800"
+    volumes:
+      - firefox_6_data:/config
+    environment:
+      - TZ=Europe/Warsaw
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:5800 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
   dashboard:
     build: ./dashboard
     ports:
@@ -72,6 +104,9 @@ services:
       - firefox_2_data:/firefox/firefox_2:ro
       - firefox_3_data:/firefox/firefox_3:ro
       - firefox_4_data:/firefox/firefox_4:ro
+      - firefox_5_data:/firefox/firefox_5:ro
+      - firefox_6_data:/firefox/firefox_6:ro
+      - ./dashboard:/app:ro
       - ./config:/app/config:ro
     environment:
       - TZ=Europe/Warsaw
@@ -87,6 +122,10 @@ services:
         condition: service_healthy
       firefox_4:
         condition: service_healthy
+      firefox_5:
+        condition: service_healthy
+      firefox_6:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:
@@ -94,3 +133,5 @@ volumes:
   firefox_2_data:
   firefox_3_data:
   firefox_4_data:
+  firefox_5_data:
+  firefox_6_data:

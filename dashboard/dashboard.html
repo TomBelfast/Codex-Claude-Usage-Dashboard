@@ -35,7 +35,13 @@
     <style type="text/tailwindcss">
         @layer base {
             body { 
-                @apply bg-[#0c0d0e] text-white antialiased overflow-x-hidden min-h-screen w-screen; 
+                background-color: #0c0d0e;
+                color: white;
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+                overflow-x: hidden;
+                min-height: 100vh;
+                width: 100vw;
                 background-image: radial-gradient(circle at 50% -20%, rgba(255,255,255,0.05), transparent 70%);
             }
         }
@@ -60,19 +66,49 @@
             }
             .text-title {
                 font-family: 'Montserrat', sans-serif;
-                @apply font-black italic uppercase tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-white via-white to-gray-500;
+                font-weight: 900;
+                font-style: italic;
+                text-transform: uppercase;
+                letter-spacing: -0.05em;
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+                background-image: linear-gradient(to right, white, white, #6b7280);
                 filter: drop-shadow(0 4px 6px rgba(255, 255, 255, 0.1));
             }
             .text-label {
-                @apply text-[11px] font-black uppercase tracking-[0.3em] text-white/40 leading-tight;
+                font-size: 11px;
+                font-weight: 900;
+                text-transform: uppercase;
+                letter-spacing: 0.3em;
+                color: rgba(255, 255, 255, 0.4);
+                line-height: 1.25;
             }
             .button-3d {
-                @apply card-3d-cinematic px-4 py-2 font-black uppercase italic tracking-widest text-white text-[10px] flex items-center gap-2;
+                padding: 0.5rem 1rem;
+                font-weight: 900;
+                text-transform: uppercase;
+                font-style: italic;
+                letter-spacing: 0.1em;
+                color: white;
+                font-size: 10px;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
                 background: rgba(255, 255, 255, 0.05);
                 text-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
             }
-            .u-track { @apply h-1 bg-white/5 rounded-full overflow-hidden; }
-            .u-fill { @apply h-full rounded-full transition-all duration-700 ease-out; }
+            .u-track { 
+                height: 0.25rem;
+                background-color: rgba(255, 255, 255, 0.05);
+                border-radius: 9999px;
+                overflow: hidden;
+            }
+            .u-fill { 
+                height: 100%;
+                border-radius: 9999px;
+                transition: all 700ms cubic-bezier(0.4, 0, 0.2, 1);
+            }
 
             .glow-amber { box-shadow: 0 0 10px rgba(245, 158, 11, 0.4); }
             .glow-rose { box-shadow: 0 0 10px rgba(244, 63, 94, 0.4); }
@@ -95,7 +131,7 @@
                 gap: 0.75rem;
                 display: grid;
                 grid-template-columns: repeat(3, 1fr);
-                grid-template-rows: repeat(2, 1fr); /* Wymuszenie 2 rzędów o równej wysokości */
+                grid-auto-rows: 1fr;
                 flex: 1;
                 min-height: 0;
             }
@@ -200,20 +236,10 @@
             </div>
         </header>
 
-        <!-- Summary Stats (Mini) -->
-        <div class="summary-grid-panel grid grid-cols-4 shrink-0" id="summaryGrid"></div>
 
-        <!-- Resets Ranking (Compressed) -->
-        <section class="shrink-0">
-            <div class="flex items-center gap-3 mb-2">
-                <span class="text-label text-[9px]">Recovery Queue</span>
-                <div class="h-px bg-white/10 flex-1"></div>
-            </div>
-            <div class="reset-grid-panel grid grid-cols-3" id="resetsGrid"></div>
-        </section>
 
         <!-- Accounts Grid (Expanded) -->
-        <div class="accounts-grid-panel grid grid-cols-3 flex-1 min-h-0" id="agentsGrid"></div>
+        <div class="accounts-grid-panel grid grid-cols-4 flex-1 min-h-0" id="agentsGrid"></div>
     </div>
 
     <script>
@@ -350,7 +376,6 @@
         function render() {
             if (!state) return;
             const accounts = state.accounts || [];
-            const queuePriorityMap = buildQueuePriorityMap(accounts);
 
             document.getElementById('statusDots').innerHTML = accounts.map(a => `
                 <div class="w-1.5 h-1.5 rounded-full ${a.status === 'ok' ? 'bg-emerald-500' : (a.status === 'offline' ? 'bg-white/20' : 'bg-red-500')}" title="${getAccountTitle(a)}: ${a.status}"></div>
@@ -364,58 +389,7 @@
             const weeklyAvg = total > 0 ? Math.round(accounts.reduce((s, a) => s + (a.weekly?.usage_pct || 0), 0) / total) : 0;
             const mismatches = accounts.filter(a => a.extra?.email_match === false).length;
 
-            document.getElementById('summaryGrid').innerHTML = `
-                <div class="card-3d-cinematic px-4 py-3 flex flex-col justify-center min-h-[62px]">
-                    <span class="text-label text-[8px]">Active Nodes</span>
-                    <div class="text-xl font-black italic text-white mt-0.5">${okCount} / ${total}</div>
-                </div>
-                <div class="card-3d-cinematic px-4 py-3 flex flex-col justify-center min-h-[62px]">
-                    <span class="text-label text-[8px]">Session Load</span>
-                    <div class="text-xl font-black italic text-white mt-0.5">${sessionAvg}%</div>
-                </div>
-                <div class="card-3d-cinematic px-4 py-3 flex flex-col justify-center min-h-[62px]">
-                    <span class="text-label text-[8px]">Weekly Load</span>
-                    <div class="text-xl font-black italic text-white mt-0.5">${weeklyAvg}%</div>
-                </div>
-                <div class="card-3d-cinematic px-4 py-3 flex flex-col justify-center min-h-[62px] ${mismatches > 0 ? 'border-rose-500/50' : ''}">
-                    <span class="text-label text-[8px]">Auth Alerts</span>
-                    <div class="text-xl font-black italic ${mismatches > 0 ? 'text-rose-500' : 'text-white'} mt-0.5">${mismatches}</div>
-                </div>
-            `;
 
-            const resetList = accounts
-                .filter(a => a.status === 'ok' && a.session?.remaining_seconds !== null)
-                .sort((a,b) => (a.session?.remaining_seconds || 0) - (b.session?.remaining_seconds || 0))
-                .slice(0, 3);
-
-            if (resetList.length === 0) {
-                document.getElementById('resetsGrid').innerHTML = `
-                    <div class="col-span-3 text-center text-white/20 text-[10px] uppercase font-black tracking-widest py-4 bg-white/5 rounded-cinematic border border-dashed border-white/10">
-                        No active recovery sessions
-                    </div>
-                `;
-            } else {
-                document.getElementById('resetsGrid').innerHTML = resetList.map((r, i) => {
-                    const isReady = r.session?.remaining_seconds <= 0 || r.session?.usage_pct === 0;
-                    return `
-                        <div class="card-3d-cinematic px-4 py-2.5 flex flex-col justify-center gap-1 min-h-[74px]">
-                            <div class="flex justify-between items-center">
-                                <span class="text-label text-[8px] text-white/60">Prio #${i+1}</span>
-                                <span class="font-black italic text-[9px] uppercase truncate ml-2">${getAccountTitle(r)}</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-lg font-black italic text-white">
-                                    ${isReady ? 'READY' : fmtResetIn(r.session?.remaining_seconds)}
-                                </span>
-                                <div class="w-1/2 u-track">
-                                    <div class="u-fill ${isReady ? 'bg-emerald-500 w-full' : 'bg-white/20'}" 
-                                         style="width: ${isReady ? '100%' : '30%'}"></div>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
 
             document.getElementById('agentsGrid').innerHTML = accounts.map(a => {
                 const sPct = a.session?.usage_pct || 0;
@@ -428,7 +402,6 @@
                 const sessionResetAt = fmtResetAt(a.session?.reset_at);
                 const weeklyReset = getWeeklyResetLabel(a.weekly);
                 const weeklyResetAt = fmtResetDayTime(a.weekly?.reset_at);
-                const priority = queuePriorityMap.has(a.id) ? `#${queuePriorityMap.get(a.id)}` : '--';
                 const sessionSurfaceClass = statusSurfaceClass(sPct);
                 const weeklySurfaceClass = statusSurfaceClass(wPct);
                 const sessionBorderColor = statusBorderColor(sPct);
@@ -477,7 +450,7 @@
                                     </div>
                                 </div>
 
-                                <div class="grid grid-cols-3 gap-2 mt-2">
+                                <div class="grid grid-cols-2 gap-2 mt-2">
                                     <div class="metric-box-tertiary metric-surface-3d rounded-2xl">
                                         <div class="text-label text-[7px]">Week In</div>
                                         <div class="metric-value-tertiary font-black italic text-white mt-1">${weeklyReset}</div>
@@ -485,10 +458,6 @@
                                     <div class="metric-box-tertiary metric-surface-3d rounded-2xl">
                                         <div class="text-label text-[7px]">Week Reset</div>
                                         <div class="metric-value-tertiary font-black italic text-white mt-1">${weeklyResetAt}</div>
-                                    </div>
-                                    <div class="metric-box-tertiary metric-surface-3d rounded-2xl">
-                                        <div class="text-label text-[7px]">Priority</div>
-                                        <div class="metric-value-tertiary font-black italic text-white mt-1">${priority}</div>
                                     </div>
                                 </div>
 

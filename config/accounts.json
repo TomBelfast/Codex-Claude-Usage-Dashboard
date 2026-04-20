@@ -47,6 +47,22 @@
       "profile": "firefox_4",
       "expected_email": "belfasthomemakeover@gmail.com",
       "enabled": true
+    },
+    {
+      "id": "codex_5",
+      "provider": "codex",
+      "label": "Codex 5",
+      "profile": "firefox_5",
+      "expected_email": "placeholder5@gmail.com",
+      "enabled": true
+    },
+    {
+      "id": "codex_6",
+      "provider": "codex",
+      "label": "Codex 6",
+      "profile": "firefox_6",
+      "expected_email": "placeholder6@gmail.com",
+      "enabled": true
     }
   ]
 }
