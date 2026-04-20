@@ -11,7 +11,9 @@ Add a universal Obsidian integration for `Codex` using `MCP`, with support for:
 - remote Proxmox-hosted Obsidian instances
 - one consistent tool surface for agents
 
-The system should let Codex read, write, search, patch, open, and trigger selected Obsidian commands across many vaults without coupling Codex directly to individual vault endpoints.
+The system should let Codex read, write, search, patch, open, and trigger selected Obsidian commands across one or many vaults without coupling Codex directly to individual vault endpoints.
+
+For `v1`, deployment may start with only `1` configured vault while preserving a multi-vault architecture.
 
 ## Scope
 
@@ -29,6 +31,7 @@ The system should let Codex read, write, search, patch, open, and trigger select
 - support for Obsidian daily notes, tags, note search, and selected commands
 - startup health checks and vault availability reporting
 - audit-friendly operational logging
+- ability to start `v1` with only `1` configured vault without changing the tool model
 
 ### Out of scope
 
@@ -52,11 +55,11 @@ The chosen backend is `Obsidian Local REST API`, which already provides:
 - command execution
 - file opening in the Obsidian UI
 
-This makes a new plugin unnecessary for `v1`. The missing piece is a stable `MCP` layer that presents these capabilities to Codex across many vaults with explicit routing and safety controls.
+This makes a new plugin unnecessary for `v1`. The missing piece is a stable `MCP` layer that presents these capabilities to Codex across one or many vaults with explicit routing and safety controls.
 
 ## Requirements
 
-Each managed vault must satisfy the following:
+The router must support one or more managed vaults. Each managed vault must satisfy the following:
 
 - it is served by its own Obsidian instance
 - it has its own `Obsidian Local REST API` endpoint
@@ -64,7 +67,7 @@ Each managed vault must satisfy the following:
 - it has a dedicated API key
 - it is assigned a distinct `vault_id`
 
-Recommended deployment pattern:
+Recommended deployment pattern for a multi-vault deployment:
 
 - `vault A -> https://host-a:27124`
 - `vault B -> https://host-b:27124`
@@ -110,7 +113,7 @@ This is a deliberate safety rule:
 
 - it prevents accidental writes to the wrong vault
 - it keeps agent behavior explicit and reviewable
-- it scales cleanly from one vault to many vaults
+- it scales cleanly from one configured vault to many vaults
 
 Rejected alternative:
 
@@ -343,7 +346,7 @@ Optional smoke tests may be run against a real local vault, but they should not 
 
 The design is successful when:
 
-- Codex can use one MCP endpoint to work with many vaults
+- Codex can use one MCP endpoint to work with one or many vaults
 - every vault operation is explicit about its target vault
 - local Windows and remote Proxmox hosts use the same architecture
 - unsafe paths and commands are blocked centrally
