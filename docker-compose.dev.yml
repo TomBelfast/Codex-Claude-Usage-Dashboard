@@ -6,5 +6,14 @@ services:
       - firefox_2_data:/firefox/firefox_2:ro
       - firefox_3_data:/firefox/firefox_3:ro
       - firefox_4_data:/firefox/firefox_4:ro
+      - firefox_5_data:/firefox/firefox_5:ro
+      - firefox_6_data:/firefox/firefox_6:ro
+      - firefox_7_data:/firefox/firefox_7:ro
+      - firefox_8_data:/firefox/firefox_8:ro
+      - firefox_9_data:/firefox/firefox_9:ro
+      - firefox_10_data:/firefox/firefox_10:ro
       - ./config:/app/config:ro
+      - ./data:/data
       - ./dashboard:/app
+    environment:
+      - ACCOUNT_DETAILS_PATH=/data/account-details.json

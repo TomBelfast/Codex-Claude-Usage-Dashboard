@@ -11,7 +11,7 @@ from firefox_profiles import find_profile_for_mount, profile_mount
 class ProfileMountTests(unittest.TestCase):
     def test_profile_mount_builds_distinct_roots(self):
         self.assertEqual(profile_mount("firefox_1"), Path("/firefox/firefox_1"))
-        self.assertEqual(profile_mount("firefox_4"), Path("/firefox/firefox_4"))
+        self.assertEqual(profile_mount("firefox_10"), Path("/firefox/firefox_10"))
 
 
 class FindProfileForMountTests(unittest.TestCase):

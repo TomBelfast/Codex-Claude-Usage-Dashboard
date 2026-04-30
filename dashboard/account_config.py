@@ -4,7 +4,19 @@ from pathlib import Path
 
 
 SUPPORTED_PROVIDERS = {"codex", "claude", "openrouter"}
-SUPPORTED_PROFILES = {"firefox_1", "firefox_2", "firefox_3", "firefox_4", "firefox_5", "firefox_6", "none"}
+SUPPORTED_PROFILES = {
+    "firefox_1",
+    "firefox_2",
+    "firefox_3",
+    "firefox_4",
+    "firefox_5",
+    "firefox_6",
+    "firefox_7",
+    "firefox_8",
+    "firefox_9",
+    "firefox_10",
+    "none",
+}
 
 
 @dataclass(frozen=True)

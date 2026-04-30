@@ -95,6 +95,31 @@ class LoadAccountsTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Unsupported provider"):
                 load_accounts(path)
 
+    def test_load_accounts_accepts_tenth_firefox_profile(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "accounts.json"
+            path.write_text(
+                json.dumps(
+                    {
+                        "accounts": [
+                            {
+                                "id": "codex_10",
+                                "provider": "codex",
+                                "label": "Codex 10",
+                                "profile": "firefox_10",
+                                "expected_email": "ten@example.com",
+                                "enabled": True,
+                            }
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            accounts = load_accounts(path)
+
+        self.assertEqual(accounts[0].profile, "firefox_10")
+
 
 class ResolveEmailStateTests(unittest.TestCase):
     def test_prefers_matching_session_email(self):

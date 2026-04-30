@@ -77,3 +77,80 @@ def select_claude_org_id(org_payload):
             return select_claude_org_id(data)
 
     return None
+
+
+def normalize_codex_token_usage(payload):
+    if not isinstance(payload, dict):
+        return None
+
+    rows = payload.get("data")
+    if not isinstance(rows, list):
+        return None
+
+    days = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        day = row.get("date")
+        surfaces = row.get("product_surface_usage_values") or {}
+        if not isinstance(day, str) or not isinstance(surfaces, dict):
+            continue
+
+        normalized_surfaces = {}
+        for name, value in surfaces.items():
+            try:
+                normalized_surfaces[str(name)] = round(float(value), 4)
+            except (TypeError, ValueError):
+                continue
+
+        days.append(
+            {
+                "date": day,
+                "total": round(sum(normalized_surfaces.values()), 4),
+                "surfaces": normalized_surfaces,
+            }
+        )
+
+    days.sort(key=lambda item: item["date"])
+    if not days:
+        return {
+            "units": payload.get("units") or "unknown",
+            "group_by": payload.get("group_by") or "day",
+            "daily": [],
+            "summary": {"last_24h": 0, "last_7d": 0, "last_30d": 0, "avg_7d": 0, "avg_30d": 0, "peak_day": None},
+            "top_surfaces": [],
+        }
+
+    def _sum_recent(count):
+        return round(sum(day["total"] for day in days[-count:]), 4)
+
+    def _avg_recent(count):
+        recent = days[-count:]
+        return round(sum(day["total"] for day in recent) / len(recent), 4) if recent else 0
+
+    surface_totals = {}
+    for day in days:
+        for name, value in day["surfaces"].items():
+            surface_totals[name] = surface_totals.get(name, 0) + value
+
+    peak_day = max(days, key=lambda item: item["total"])
+    return {
+        "units": payload.get("units") or "unknown",
+        "group_by": payload.get("group_by") or "day",
+        "daily": days,
+        "summary": {
+            "last_24h": days[-1]["total"],
+            "last_7d": _sum_recent(7),
+            "last_30d": _sum_recent(30),
+            "avg_7d": _avg_recent(7),
+            "avg_30d": _avg_recent(30),
+            "peak_day": peak_day,
+            "latest_date": days[-1]["date"],
+            "days_observed": len(days),
+        },
+        "top_surfaces": [
+            {"name": name, "total": round(total, 4)}
+            for name, total in sorted(surface_totals.items(), key=lambda item: item[1], reverse=True)
+            if total > 0
+        ],
+    }

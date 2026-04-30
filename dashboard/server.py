@@ -8,12 +8,13 @@ import traceback
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from flask import Flask, Response, jsonify, send_file
+from flask import Flask, Response, jsonify, request, send_file
 from curl_cffi import requests
 
+from account_details import empty_account_detail, load_account_details, save_account_detail
 from account_config import load_accounts, resolve_email_state
 from firefox_profiles import find_profile_for_mount, profile_mount
-from provider_logic import build_cookie_header, extract_codex_email, find_email_in_payload, select_claude_org_id
+from provider_logic import build_cookie_header, extract_codex_email, find_email_in_payload, normalize_codex_token_usage, select_claude_org_id
 
 # ---------------------------------------------------------------------------
 # Config
@@ -26,6 +27,8 @@ FALLBACK_UA = "Mozilla/5.0 (X11; Linux x86_64; rv:145.0) Gecko/20100101 Firefox/
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_ACCOUNTS_CONFIG = BASE_DIR.parent / "config" / "accounts.json"
 ACCOUNTS_CONFIG = Path(os.environ.get("ACCOUNTS_CONFIG", str(DEFAULT_ACCOUNTS_CONFIG)))
+DEFAULT_ACCOUNT_DETAILS_PATH = BASE_DIR.parent / "data" / "account-details.json"
+ACCOUNT_DETAILS_PATH = Path(os.environ.get("ACCOUNT_DETAILS_PATH", str(DEFAULT_ACCOUNT_DETAILS_PATH)))
 
 logging.basicConfig(
     level=logging.INFO,
@@ -60,6 +63,19 @@ def _load_enabled_accounts():
 
 def _profile_path(profile_name):
     return find_profile_for_mount(profile_mount(profile_name))
+
+
+def _attach_account_details(payload):
+    details_by_id = load_account_details(ACCOUNT_DETAILS_PATH)
+    enriched_accounts = []
+    for account in payload.get("accounts") or []:
+        enriched = dict(account)
+        enriched["details"] = details_by_id.get(enriched.get("id"), empty_account_detail())
+        enriched_accounts.append(enriched)
+
+    enriched_payload = dict(payload)
+    enriched_payload["accounts"] = enriched_accounts
+    return enriched_payload
 
 
 # ---------------------------------------------------------------------------
@@ -270,6 +286,19 @@ def fetch_codex(account):
         "remaining_seconds": _remaining_from_unix(secondary.get("reset_at")) or secondary.get("reset_after_seconds"),
     }
 
+    token_usage = None
+    token_usage_error = None
+    try:
+        token_response = _get(
+            "https://chatgpt.com/backend-api/wham/usage/daily-token-usage-breakdown",
+            account.profile,
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        token_response.raise_for_status()
+        token_usage = normalize_codex_token_usage(token_response.json())
+    except Exception as exc:
+        token_usage_error = str(exc)
+
     return _account_result(
         account,
         status="ok",
@@ -280,6 +309,8 @@ def fetch_codex(account):
         extra={
             "limit_reached": rate_limit.get("limit_reached", False),
             "credits": usage.get("credits"),
+            "token_usage": token_usage,
+            "token_usage_error": token_usage_error,
         },
     )
 
@@ -483,14 +514,34 @@ def favicon():
 @app.route("/api/data")
 def api_data():
     with _lock:
-        return jsonify(dict(_cache))
+        payload = dict(_cache)
+    return jsonify(_attach_account_details(payload))
 
 
-@app.route("/api/refresh")
+@app.route("/api/refresh", methods=["GET", "POST"])
 def api_refresh():
     _do_fetch()
     with _lock:
-        return jsonify(dict(_cache))
+        payload = dict(_cache)
+    return jsonify(_attach_account_details(payload))
+
+
+@app.route("/api/account-details/<account_id>", methods=["PUT"])
+def api_account_details(account_id):
+    try:
+        known_ids = {account.id for account in _load_enabled_accounts()}
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 500
+
+    if account_id not in known_ids:
+        return jsonify({"error": "Unknown account"}), 404
+
+    try:
+        details = save_account_detail(ACCOUNT_DETAILS_PATH, account_id, request.get_json(silent=True) or {})
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+    return jsonify({"id": account_id, "details": details})
 
 
 @app.route("/antigravity")

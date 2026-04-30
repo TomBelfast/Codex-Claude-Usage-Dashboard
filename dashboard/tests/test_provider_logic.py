@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from provider_logic import build_cookie_header, extract_codex_email, find_email_in_payload, select_claude_org_id
+from provider_logic import build_cookie_header, extract_codex_email, find_email_in_payload, normalize_codex_token_usage, select_claude_org_id
 
 
 class ExtractCodexEmailTests(unittest.TestCase):
@@ -85,6 +85,30 @@ class BuildCookieHeaderTests(unittest.TestCase):
             header,
             "__cf_bm=value-root; __cf_bm=value-ws; __Secure-next-auth.session-token.0=part0; __Secure-next-auth.session-token.1=part1",
         )
+
+
+class NormalizeCodexTokenUsageTests(unittest.TestCase):
+    def test_summarizes_daily_breakdown(self):
+        payload = {
+            "units": "percent",
+            "group_by": "day",
+            "data": [
+                {"date": "2026-04-01", "product_surface_usage_values": {"cli": 1.5, "web": 0.5}},
+                {"date": "2026-04-02", "product_surface_usage_values": {"cli": 2, "vscode": "3"}},
+            ],
+        }
+
+        result = normalize_codex_token_usage(payload)
+
+        self.assertEqual(result["units"], "percent")
+        self.assertEqual(result["summary"]["last_24h"], 5)
+        self.assertEqual(result["summary"]["last_7d"], 7)
+        self.assertEqual(result["summary"]["last_30d"], 7)
+        self.assertEqual(result["summary"]["peak_day"]["date"], "2026-04-02")
+        self.assertEqual(result["top_surfaces"][0], {"name": "cli", "total": 3.5})
+
+    def test_returns_none_for_unknown_shape(self):
+        self.assertIsNone(normalize_codex_token_usage({"data": {}}))
 
 
 if __name__ == "__main__":

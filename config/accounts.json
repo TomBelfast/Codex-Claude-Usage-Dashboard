@@ -53,7 +53,7 @@
       "provider": "codex",
       "label": "Codex 5",
       "profile": "firefox_5",
-      "expected_email": "placeholder5@gmail.com",
+      "expected_email": "cheapkitchen24@gmail.com",
       "enabled": true
     },
     {
@@ -61,7 +61,39 @@
       "provider": "codex",
       "label": "Codex 6",
       "profile": "firefox_6",
-      "expected_email": "placeholder6@gmail.com",
+      "expected_email": "luxpropertybelfast@gmail.com",
+      "enabled": true
+    },
+    {
+      "id": "codex_7",
+      "provider": "codex",
+      "label": "Codex 7",
+      "profile": "firefox_7",
+      "expected_email": "tomaszpasiekauk@gmail.com",
+      "enabled": true
+    },
+    {
+      "id": "codex_8",
+      "provider": "codex",
+      "label": "Codex 8",
+      "profile": "firefox_8",
+      "expected_email": "tomaszpasiekauk@gmail.com",
+      "enabled": true
+    },
+    {
+      "id": "codex_9",
+      "provider": "codex",
+      "label": "Codex 9",
+      "profile": "firefox_9",
+      "expected_email": "codexbelfast@gmail.com",
+      "enabled": true
+    },
+    {
+      "id": "codex_10",
+      "provider": "codex",
+      "label": "Codex 10",
+      "profile": "firefox_10",
+      "expected_email": "codex1belfast@gmail.com",
       "enabled": true
     }
   ]

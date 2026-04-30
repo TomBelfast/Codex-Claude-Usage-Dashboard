@@ -58,7 +58,7 @@
                     0 10px 40px rgba(0, 0, 0, 0.5);
             }
             .card-3d-cinematic:hover {
-                transform: translateY(-5px) rotateX(4deg);
+                transform: translateY(-3px) rotateX(3deg);
                 box-shadow:
                     0 20px 40px rgba(0, 0, 0, 0.6),
                     0 0 30px rgba(255, 255, 255, 0.05);
@@ -123,17 +123,24 @@
 
             .summary-grid-panel,
             .reset-grid-panel {
-                gap: 0.75rem;
+                gap: 0.55rem;
                 flex-shrink: 0;
             }
 
             .accounts-grid-panel {
-                gap: 0.75rem;
+                gap: 0.55rem;
                 display: grid;
                 grid-template-columns: repeat(3, 1fr);
-                grid-auto-rows: 1fr;
-                flex: 1;
+                grid-auto-rows: minmax(274px, 312px);
+                align-content: start;
+                flex: 0 0 auto;
                 min-height: 0;
+            }
+
+            .accounts-grid-panel.stats-mode {
+                display: block;
+                width: 100%;
+                flex: 1;
             }
 
             .agent-card-panel {
@@ -143,21 +150,47 @@
                 min-height: 0;
             }
 
+            .account-inactive {
+                opacity: 0.42;
+                filter: grayscale(0.92) saturate(0.25);
+            }
+
+            .account-inactive:hover {
+                opacity: 0.52;
+            }
+
+            .inactive-account-badge {
+                background: rgba(0, 0, 0, 0.84);
+                border-color: rgba(255, 255, 255, 0.12);
+                color: rgba(255, 255, 255, 0.48);
+            }
+
             .agent-rail {
-                width: 38px;
-                min-width: 38px;
+                width: 32px;
+                min-width: 32px;
             }
 
             .agent-rail-stack {
-                display: grid;
-                grid-template-rows: 1fr 44px;
-                gap: 0.5rem;
+                display: flex;
+                flex-direction: column;
+                gap: 0.55rem;
                 height: 100%;
             }
 
+            .agent-rail-top {
+                flex: 1;
+                min-height: 118px;
+                cursor: pointer;
+            }
+
+            .agent-rail-bottom {
+                height: 34px;
+                flex: 0 0 34px;
+            }
+
             .agent-title {
-                font-size: 1.08rem;
-                line-height: 1.05;
+                font-size: 0.86rem;
+                line-height: 1;
             }
 
             .metric-box-primary,
@@ -186,52 +219,590 @@
             }
 
             .metric-box-primary {
-                padding: 0.7rem 0.8rem;
+                padding: 0.62rem 0.7rem;
             }
 
             .metric-box-secondary,
             .metric-box-tertiary {
-                padding: 0.55rem 0.7rem;
+                padding: 0.52rem 0.65rem;
             }
 
             .metric-value-primary {
-                font-size: 1.7rem;
+                font-size: 1.46rem;
                 line-height: 1;
             }
 
             .metric-value-secondary {
-                font-size: 1.35rem;
+                font-size: 1.14rem;
                 line-height: 1;
             }
 
             .summary-grid-panel,
             .reset-grid-panel,
             .accounts-grid-panel {
-                gap: 0.75rem;
+                gap: 0.55rem;
             }
 
             .metric-value-tertiary {
-                font-size: 0.88rem;
+                font-size: 0.78rem;
                 line-height: 1.15;
+            }
+
+            .token-stats-panel {
+                display: grid;
+                grid-template-columns: 1.05fr 1.45fr 1fr;
+                gap: 0.75rem;
+                flex: 1;
+                min-height: 0;
+            }
+
+            .token-panel {
+                padding: 0.9rem;
+                min-height: 0;
+                overflow: hidden;
+            }
+
+            .token-kpi-grid {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 0.55rem;
+            }
+
+            .token-kpi {
+                padding: 0.75rem;
+                border-radius: 1rem;
+            }
+
+            .token-chart {
+                height: 220px;
+                display: flex;
+                align-items: end;
+                gap: 0.28rem;
+                padding-top: 0.75rem;
+            }
+
+            .token-bar {
+                min-width: 0;
+                flex: 1;
+                border-radius: 999px 999px 2px 2px;
+                background: linear-gradient(180deg, rgba(52, 211, 153, 0.95), rgba(16, 185, 129, 0.42));
+                box-shadow: 0 0 12px rgba(16, 185, 129, 0.12);
+            }
+
+            .chart-mode-strip {
+                display: grid;
+                grid-template-columns: repeat(6, minmax(0, 1fr));
+                gap: 0.32rem;
+            }
+
+            .chart-mode-button {
+                padding: 0.45rem 0.18rem;
+                border-radius: 0.62rem;
+                border: 1px solid rgba(255,255,255,0.08);
+                background: rgba(255,255,255,0.035);
+                color: rgba(255,255,255,0.46);
+                font-size: 0.5rem;
+                font-weight: 900;
+                font-style: italic;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                transition: transform .16s ease, border-color .16s ease, color .16s ease, background .16s ease;
+            }
+
+            .chart-mode-button:hover,
+            .chart-mode-button.active {
+                transform: translateY(-1px);
+                color: white;
+                border-color: rgba(16,185,129,0.42);
+                background: rgba(16,185,129,0.12);
+            }
+
+            .analytics-stage {
+                height: 322px;
+                position: relative;
+                overflow: hidden;
+                border-radius: 1rem;
+            }
+
+            .analytics-svg {
+                width: 100%;
+                height: 100%;
+                overflow: visible;
+            }
+
+            .heatmap-grid {
+                display: grid;
+                grid-template-columns: repeat(10, minmax(0, 1fr));
+                gap: 0.28rem;
+                height: 100%;
+                align-content: center;
+            }
+
+            .account-chart-list {
+                display: grid;
+                gap: 0.28rem;
+                height: 100%;
+                align-content: center;
+            }
+
+            .account-chart-row {
+                display: grid;
+                grid-template-columns: minmax(74px, 1fr) 2.1fr 42px;
+                gap: 0.36rem;
+                align-items: center;
+            }
+
+            .account-chart-name {
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .heatmap-cell {
+                aspect-ratio: 1;
+                border-radius: 0.35rem;
+                border: 1px solid rgba(255,255,255,0.06);
+                box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+            }
+
+            .donut-layout {
+                display: grid;
+                grid-template-columns: 128px minmax(0, 1fr);
+                gap: 0.75rem;
+                align-items: center;
+                height: 100%;
+            }
+
+            .donut-ring {
+                width: 128px;
+                height: 128px;
+                border-radius: 50%;
+                position: relative;
+                box-shadow: inset 0 0 30px rgba(0,0,0,0.5), 0 0 28px rgba(16,185,129,0.08);
+            }
+
+            .donut-ring::after {
+                content: "";
+                position: absolute;
+                inset: 30px;
+                border-radius: 50%;
+                background: #171918;
+                border: 1px solid rgba(255,255,255,0.08);
+            }
+
+            .donut-center {
+                position: absolute;
+                inset: 0;
+                display: grid;
+                place-items: center;
+                z-index: 1;
+                text-align: center;
+                pointer-events: none;
+            }
+
+            .token-table {
+                display: grid;
+                gap: 0.4rem;
+                max-height: 430px;
+                overflow: hidden;
+            }
+
+            .comparison-list {
+                display: grid;
+                gap: 0.28rem;
+                max-height: none;
+                overflow: hidden;
+            }
+
+            .comparison-row {
+                display: grid;
+                grid-template-columns: minmax(0, 1.15fr) 0.9fr 0.9fr 0.8fr;
+                gap: 0.45rem;
+                align-items: center;
+                padding: 0.34rem 0.55rem;
+                border-radius: 0.72rem;
+            }
+
+            .comparison-row .text-label,
+            .comparison-row .font-black {
+                line-height: 1;
+            }
+
+            .mini-bar {
+                height: 0.24rem;
+                border-radius: 999px;
+                overflow: hidden;
+                background: rgba(255,255,255,0.05);
+            }
+
+            .analytics-workbench {
+                display: grid;
+                grid-template-rows: auto minmax(0, 1fr);
+                gap: 0.7rem;
+                height: 100%;
+                min-height: 0;
+            }
+
+            .analytics-topbar {
+                display: grid;
+                grid-template-columns: 240px minmax(0, 1fr) 420px;
+                gap: 0.7rem;
+                align-items: center;
+                padding: 0.72rem 0.82rem;
+            }
+
+            .layout-switcher {
+                display: grid;
+                grid-template-columns: repeat(9, minmax(0, 1fr));
+                gap: 0.28rem;
+            }
+
+            .layout-switcher .chart-mode-button {
+                padding: 0.46rem 0.18rem;
+                font-size: 0.48rem;
+            }
+
+            .analytics-body {
+                display: grid;
+                grid-template-columns: 285px minmax(0, 1fr);
+                gap: 0.7rem;
+                min-height: 0;
+            }
+
+            .analytics-side {
+                padding: 0.82rem;
+                min-height: 0;
+                overflow: hidden;
+            }
+
+            .analytics-main {
+                padding: 0.9rem;
+                min-height: 0;
+                overflow: hidden;
+                display: grid;
+                grid-template-rows: minmax(0, 1fr);
+            }
+
+            .analytics-canvas {
+                min-height: 0;
+                height: 100%;
+            }
+
+            .canvas-panel {
+                height: 100%;
+                min-height: 0;
+            }
+
+            .big-bars {
+                display: grid;
+                gap: 0.26rem;
+                height: 100%;
+                align-content: start;
+            }
+
+            .big-bar-row {
+                display: grid;
+                grid-template-columns: minmax(135px, 1fr) 3fr 58px;
+                gap: 0.58rem;
+                align-items: center;
+            }
+
+            .matrix-table {
+                display: grid;
+                gap: 0.42rem;
+                height: 100%;
+                align-content: start;
+            }
+
+            .matrix-row {
+                display: grid;
+                grid-template-columns: minmax(145px, 1fr) .7fr .7fr .7fr .7fr .9fr;
+                gap: 0.55rem;
+                align-items: center;
+                padding: 0.55rem 0.65rem;
+                border-radius: 0.75rem;
+            }
+
+            .account-card-grid {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 0.65rem;
+                height: 100%;
+                align-content: start;
+            }
+
+            .account-mini-card {
+                padding: 0.72rem;
+                min-height: 118px;
+            }
+
+            .heatmap-board {
+                display: grid;
+                gap: 0.34rem;
+                height: 100%;
+                align-content: center;
+            }
+
+            .heatmap-row {
+                display: grid;
+                grid-template-columns: minmax(120px, 160px) repeat(30, minmax(0, 1fr));
+                gap: 0.16rem;
+                align-items: center;
+            }
+
+            .fleet-grid {
+                display: grid;
+                grid-template-columns: 270px minmax(0, 1fr);
+                gap: 1rem;
+                height: 100%;
+                align-items: center;
+            }
+
+            .risk-grid {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 0.75rem;
+                height: 100%;
+            }
+
+            .risk-lane {
+                padding: 0.8rem;
+                min-height: 0;
+            }
+
+            .pro-grid {
+                display: grid;
+                grid-template-columns: .95fr 1.25fr;
+                grid-template-rows: minmax(0, 1fr) 122px;
+                gap: 0.75rem;
+                height: 100%;
+                min-height: 0;
+            }
+
+            .pro-risk-strip {
+                grid-column: 1 / -1;
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 0.6rem;
+                min-height: 0;
+            }
+
+            .vault-modal {
+                position: fixed;
+                inset: 0;
+                z-index: 80;
+                display: grid;
+                place-items: center;
+                padding: 1rem;
+                background: rgba(3, 7, 6, 0.82);
+                backdrop-filter: blur(18px);
+            }
+
+            .vault-modal.hidden {
+                display: none;
+            }
+
+            .vault-panel {
+                width: min(1180px, calc(100vw - 2rem));
+                max-height: calc(100vh - 2rem);
+                display: grid;
+                grid-template-rows: auto minmax(0, 1fr);
+                overflow: hidden;
+            }
+
+            .vault-list {
+                display: grid;
+                gap: 0.55rem;
+                overflow: auto;
+                padding-right: 0.25rem;
+            }
+
+            .vault-row {
+                display: grid;
+                grid-template-columns: minmax(116px, 0.58fr) minmax(0, 2.2fr) 70px;
+                gap: 0.48rem;
+                align-items: stretch;
+                padding: 0.66rem;
+                border-radius: 0.75rem;
+            }
+
+            .vault-fields-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.48rem;
+            }
+
+            .vault-input {
+                width: 100%;
+                min-width: 0;
+                height: 2.25rem;
+                border-radius: 0.55rem;
+                border: 1px solid rgba(255,255,255,0.08);
+                background: rgba(0,0,0,0.24);
+                color: rgba(255,255,255,0.88);
+                font-size: 0.74rem;
+                font-weight: 800;
+                padding: 0 0.65rem;
+                outline: none;
+            }
+
+            .vault-input:focus {
+                border-color: rgba(16,185,129,0.48);
+                box-shadow: 0 0 0 2px rgba(16,185,129,0.12);
+            }
+
+            .vault-field {
+                min-width: 0;
+            }
+
+            .vault-actions {
+                display: flex;
+                gap: 0.35rem;
+                margin-top: 0.35rem;
+            }
+
+            .vault-icon-button {
+                width: 2.25rem;
+                height: 2.25rem;
+                border-radius: 0.55rem;
+                display: grid;
+                place-items: center;
+                border: 1px solid rgba(255,255,255,0.08);
+                background: rgba(255,255,255,0.05);
+                color: rgba(255,255,255,0.76);
+            }
+
+            .vault-icon-button:hover {
+                color: white;
+                border-color: rgba(16,185,129,0.42);
+                background: rgba(16,185,129,0.12);
+            }
+
+            .vault-mini {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 0.35rem;
+                margin-top: 0.55rem;
+            }
+
+            .vault-mini-cell {
+                min-width: 0;
+                border-radius: 0.58rem;
+                border: 1px solid rgba(255,255,255,0.07);
+                background: rgba(255,255,255,0.035);
+                padding: 0.38rem 0.45rem;
+                text-align: left;
+            }
+
+            .vault-mini-cell:hover {
+                border-color: rgba(16,185,129,0.32);
+                background: rgba(16,185,129,0.08);
+            }
+
+            .vault-toast {
+                position: fixed;
+                right: 1rem;
+                bottom: 1rem;
+                z-index: 90;
+                border-radius: 0.75rem;
+                border: 1px solid rgba(16,185,129,0.34);
+                background: rgba(5, 15, 12, 0.94);
+                color: white;
+                padding: 0.65rem 0.85rem;
+                font-size: 0.72rem;
+                font-weight: 900;
+                text-transform: uppercase;
+            }
+
+            .added-date-badge {
+                height: 1.25rem;
+                display: inline-flex;
+                align-items: center;
+                padding: 0 0.45rem;
+                border-radius: 999px;
+                border: 1px solid rgba(255,255,255,0.08);
+                background: rgba(255,255,255,0.04);
+                color: rgba(255,255,255,0.54);
+                font-size: 0.52rem;
+                font-weight: 900;
+                text-transform: uppercase;
+                white-space: nowrap;
+            }
+
+            .account-card-heading {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto auto;
+                align-items: center;
+                gap: 0.35rem;
+                min-width: 0;
+                min-height: 1.25rem;
+                margin-bottom: 0.35rem;
+            }
+
+            .plan-tier-badge {
+                height: 1.25rem;
+                display: inline-flex;
+                align-items: center;
+                padding: 0 0.46rem;
+                border-radius: 999px;
+                border: 1px solid rgba(255,255,255,0.08);
+                font-size: 0.52rem;
+                font-weight: 900;
+                text-transform: uppercase;
+                white-space: nowrap;
+            }
+
+            .plan-tier-plus {
+                border-color: rgba(245, 158, 11, 0.36);
+                background: rgba(245, 158, 11, 0.14);
+                color: #fbbf24;
+                box-shadow: 0 0 12px rgba(245, 158, 11, 0.1);
+            }
+
+            .plan-tier-pro {
+                border-color: rgba(244, 63, 94, 0.36);
+                background: rgba(244, 63, 94, 0.13);
+                color: #fb7185;
+                box-shadow: 0 0 12px rgba(244, 63, 94, 0.1);
+            }
+
+            .plan-tier-default {
+                border-color: rgba(16,185,129,0.24);
+                background: rgba(16,185,129,0.1);
+                color: rgba(167,243,208,0.82);
+            }
+
+            .account-title-inline {
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
             }
         }
     </style>
 </head>
-<body class="p-6 flex flex-col h-screen max-h-screen overflow-hidden text-[13px] bg-[#0c0d0e]">
-    <div id="dashboardShell" class="dashboard-shell flex-1 flex flex-col gap-4 min-h-0">
-        <header class="flex justify-between items-center min-h-[68px] shrink-0 gap-4">
+<body class="p-4 flex flex-col h-screen max-h-screen overflow-hidden text-[12px] bg-[#0c0d0e]">
+    <div id="dashboardShell" class="dashboard-shell flex-1 flex flex-col gap-3 min-h-0">
+        <header class="flex justify-between items-center min-h-[58px] shrink-0 gap-4">
             <div>
                 <span class="text-label">Central Intelligence</span>
-                <h1 class="text-title text-[2.35rem] -mt-1 tracking-[-0.05em]">Agent Stats</h1>
+                <h1 class="text-title text-[2.05rem] -mt-1 tracking-[-0.05em]">Agent Stats</h1>
             </div>
             <div class="flex items-center gap-6">
                 <div id="statusDots" class="flex gap-2"></div>
                 <div class="text-right flex flex-col items-end">
                     <span class="text-label text-[9px]" id="lastFetch">---</span>
-                    <button class="button-3d mt-1 active:scale-95 transition-transform" id="refreshBtn" onclick="manualRefresh()">
-                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                        Pulse
-                    </button>
+                    <div class="flex gap-2 mt-1">
+                        <button class="button-3d active:scale-95 transition-transform !py-2 !px-3" onclick="openAccountVault()">
+                            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M12 3l7 4v5c0 4-2.8 7.7-7 9-4.2-1.3-7-5-7-9V7l7-4z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            Vault
+                        </button>
+                        <button class="button-3d active:scale-95 transition-transform !py-2 !px-3" id="refreshBtn" onclick="manualRefresh()">
+                            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            Pulse
+                        </button>
+                    </div>
                 </div>
             </div>
         </header>
@@ -239,12 +810,306 @@
 
 
         <!-- Accounts Grid (Expanded) -->
-        <div class="accounts-grid-panel grid grid-cols-4 flex-1 min-h-0" id="agentsGrid"></div>
+        <div class="accounts-grid-panel flex-1 min-h-0" id="agentsGrid"></div>
+
+        <div id="pager" class="flex items-center justify-center gap-4 shrink-0 mt-1 hidden">
+            <button id="pagerPrev" class="button-3d active:scale-95 transition-transform disabled:opacity-30" onclick="changePage(-1)">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Prev
+            </button>
+            <span id="pagerLabel" class="text-label text-[10px]">1 / 1</span>
+            <button id="pagerNext" class="button-3d active:scale-95 transition-transform disabled:opacity-30" onclick="changePage(1)">
+                Next
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+        </div>
     </div>
+
+    <div id="accountVault" class="vault-modal hidden" role="dialog" aria-modal="true" aria-label="Account Vault">
+        <section class="vault-panel card-3d-cinematic p-4">
+            <div class="flex items-start justify-between gap-4 mb-4">
+                <div>
+                    <div class="text-label">Account Vault</div>
+                    <div class="text-title text-[1.75rem] mt-1">Saved Access</div>
+                </div>
+                <button class="button-3d active:scale-95 transition-transform !py-2 !px-3" onclick="closeAccountVault()">
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
+                    Close
+                </button>
+            </div>
+            <div id="vaultRows" class="vault-list"></div>
+        </section>
+    </div>
+
+    <div id="vaultToast" class="vault-toast hidden"></div>
 
     <script>
         let state = null;
         let isRefreshing = false;
+        let loginReturnRefreshPending = false;
+        let loginReturnRefreshTimer = null;
+        const initialParams = new URLSearchParams(window.location.search);
+        const allowedTokenChartModes = new Set(['token24', 'token7', 'token30', 'session', 'week', 'share']);
+        const allowedAnalyticsLayouts = new Set(['ranking', 'trading', 'command', 'heatmap', 'cards', 'matrix', 'fleet', 'risk', 'pro']);
+        let currentPage = initialParams.has('stats') ? 2 : 0;
+        let selectedTokenChartMode = allowedTokenChartModes.has(initialParams.get('chart')) ? initialParams.get('chart') : 'token7';
+        let selectedAnalyticsLayout = allowedAnalyticsLayouts.has(initialParams.get('view')) ? initialParams.get('view') : 'pro';
+        const PAGE_SIZE = 6;
+        const accountDetailFields = ['email', 'password', 'added_date', 'purchase_link'];
+        const accountDetailSaveTimers = new Map();
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[ch]));
+        }
+
+        function jsArg(value) {
+            return JSON.stringify(String(value ?? ''));
+        }
+
+        function copySvg() {
+            return '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M8 8h10v10H8z"/><path d="M6 16H4V4h12v2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        }
+
+        function saveSvg() {
+            return '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h8V4M8 20v-6h8v6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        }
+
+        function externalLinkSvg() {
+            return '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M14 5h5v5"/><path d="M10 14L19 5"/><path d="M19 14v5H5V5h5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        }
+
+        function defaultAccountDetails() {
+            return { email: '', password: '', added_date: '', purchase_link: '' };
+        }
+
+        function getAccountDetails(account) {
+            return { ...defaultAccountDetails(), ...(account?.details || {}) };
+        }
+
+        function findAccount(accountId) {
+            return (state?.accounts || []).find(account => account.id === accountId);
+        }
+
+        function fieldId(accountId, field) {
+            return `detail-${field}-${String(accountId).replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+        }
+
+        function saveStatusId(accountId) {
+            return `save-status-${String(accountId).replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+        }
+
+        function detailValue(account, field) {
+            const details = getAccountDetails(account);
+            if (field === 'email') return details.email || account?.email || '';
+            return details[field] || '';
+        }
+
+        function formatAddedDate(value) {
+            if (!value) return '--';
+            return value;
+        }
+
+        function planTierBadgeClass(plan) {
+            const normalized = String(plan || '').toLowerCase();
+            if (normalized.includes('plus')) return 'plan-tier-plus';
+            if (normalized.includes('pro')) return 'plan-tier-pro';
+            return 'plan-tier-default';
+        }
+
+        function showVaultToast(message) {
+            const toast = document.getElementById('vaultToast');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(showVaultToast.timer);
+            showVaultToast.timer = setTimeout(() => toast.classList.add('hidden'), 1800);
+        }
+
+        async function copyText(value) {
+            if (!value) {
+                showVaultToast('Nothing to copy');
+                return;
+            }
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(value);
+                return;
+            }
+            const input = document.createElement('textarea');
+            input.value = value;
+            input.setAttribute('readonly', '');
+            input.style.position = 'fixed';
+            input.style.opacity = '0';
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand('copy');
+            input.remove();
+        }
+
+        async function copyAccountField(accountId, field) {
+            const account = findAccount(accountId);
+            if (!account || !accountDetailFields.includes(field)) return;
+            await copyText(detailValue(account, field));
+            showVaultToast(`${field.replace('_', ' ')} copied`);
+        }
+
+        function openPurchaseLink(accountId) {
+            const account = findAccount(accountId);
+            const url = detailValue(account, 'purchase_link');
+            if (!url) {
+                showVaultToast('No seller link');
+                return;
+            }
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        function firefoxProfileUrl(profile) {
+            const match = String(profile || '').match(/^firefox_(\d+)$/i);
+            if (!match) return '';
+            const number = Number(match[1]);
+            if (!Number.isInteger(number) || number < 1 || number > 99) return '';
+            const host = window.location.hostname || 'localhost';
+            return `http://${host}:${5800 + number}/`;
+        }
+
+        function openFirefoxProfile(profile) {
+            const url = firefoxProfileUrl(profile);
+            if (!url) {
+                showVaultToast('No Firefox profile');
+                return;
+            }
+            loginReturnRefreshPending = true;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        function renderVaultField(account, field, label, type = 'text') {
+            const id = fieldId(account.id, field);
+            const value = detailValue(account, field);
+            const openButton = field === 'purchase_link'
+                ? `<button class="vault-icon-button" title="Open ${label}" onclick='openPurchaseLink(${jsArg(account.id)})'>${externalLinkSvg()}</button>`
+                : '';
+            return `
+                <div class="vault-field">
+                    <div class="text-label text-[7px] mb-1">${label}</div>
+                    <input id="${escapeHtml(id)}" class="vault-input" type="${type}" value="${escapeHtml(value)}" autocomplete="off" oninput='scheduleAccountDetailsSave(${jsArg(account.id)})' onchange='scheduleAccountDetailsSave(${jsArg(account.id)}, true)'>
+                    <div class="vault-actions">
+                        <button class="vault-icon-button" title="Copy ${label}" onclick='copyAccountField(${jsArg(account.id)}, ${jsArg(field)})'>${copySvg()}</button>
+                        ${openButton}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderVaultRow(account) {
+            const providerAccentClass = providerAccentTextClass(account.provider);
+                return `
+                <div class="vault-row metric-surface-3d">
+                    <div class="min-w-0">
+                        <div class="text-label text-[7px]">${escapeHtml(getProfileBadge(account.profile))}</div>
+                        <div class="font-black italic uppercase truncate ${providerAccentClass} mt-1">${escapeHtml(account.label || account.id)}</div>
+                        <div class="text-white/35 text-[10px] font-bold truncate mt-1">${escapeHtml(getProviderLabel(account.provider))}</div>
+                        <div class="text-emerald-200/55 text-[9px] font-black uppercase mt-2" data-save-status id="${escapeHtml(saveStatusId(account.id))}">Saved</div>
+                    </div>
+                    <div class="vault-fields-grid">
+                        ${renderVaultField(account, 'email', 'Email')}
+                        ${renderVaultField(account, 'password', 'Password', 'password')}
+                        ${renderVaultField(account, 'added_date', 'Added', 'date')}
+                        ${renderVaultField(account, 'purchase_link', 'Seller Link', 'url')}
+                    </div>
+                    <button class="vault-icon-button !w-full" title="Save account details" onclick='saveAccountDetails(${jsArg(account.id)}, { manual: true })'>${saveSvg()}</button>
+                </div>
+            `;
+        }
+
+        function renderAccountVault() {
+            const rows = document.getElementById('vaultRows');
+            const accounts = sortAccountsByWeeklyReset(state?.accounts || []);
+            rows.innerHTML = accounts.length
+                ? accounts.map(renderVaultRow).join('')
+                : '<div class="text-label p-6">No accounts loaded</div>';
+        }
+
+        function openAccountVault() {
+            renderAccountVault();
+            document.getElementById('accountVault').classList.remove('hidden');
+        }
+
+        function closeAccountVault() {
+            document.getElementById('accountVault').classList.add('hidden');
+        }
+
+        function setSaveStatus(accountId, message) {
+            const status = document.getElementById(saveStatusId(accountId));
+            if (status) status.textContent = message;
+        }
+
+        function scheduleAccountDetailsSave(accountId, immediate = false) {
+            clearTimeout(accountDetailSaveTimers.get(accountId));
+            setSaveStatus(accountId, 'Saving');
+            const timer = setTimeout(() => {
+                saveAccountDetails(accountId, { manual: false, rerenderVault: false });
+            }, immediate ? 80 : 650);
+            accountDetailSaveTimers.set(accountId, timer);
+        }
+
+        async function saveAccountDetails(accountId, options = {}) {
+            const { manual = false, rerenderVault = true } = options;
+            const payload = {};
+            for (const field of accountDetailFields) {
+                payload[field] = document.getElementById(fieldId(accountId, field))?.value || '';
+            }
+
+            setSaveStatus(accountId, 'Saving');
+            const response = await fetch(`/api/account-details/${encodeURIComponent(accountId)}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                setSaveStatus(accountId, 'Error');
+                showVaultToast(result.error || 'Save failed');
+                return;
+            }
+
+            const account = findAccount(accountId);
+            if (account) account.details = result.details;
+            if (rerenderVault) renderAccountVault();
+            render();
+            setSaveStatus(accountId, 'Saved');
+            if (manual) showVaultToast('Account saved');
+        }
+
+        function changePage(delta) {
+            currentPage += delta;
+            render();
+        }
+
+        function setTokenChartMode(mode) {
+            if (!allowedTokenChartModes.has(mode)) return;
+            selectedTokenChartMode = mode;
+            const url = new URL(window.location.href);
+            url.searchParams.set('stats', '1');
+            url.searchParams.set('chart', mode);
+            url.searchParams.set('view', selectedAnalyticsLayout);
+            window.history.replaceState({}, '', url);
+            render();
+        }
+
+        function setAnalyticsLayout(layout) {
+            if (!allowedAnalyticsLayouts.has(layout)) return;
+            selectedAnalyticsLayout = layout;
+            const url = new URL(window.location.href);
+            url.searchParams.set('stats', '1');
+            url.searchParams.set('chart', selectedTokenChartMode);
+            url.searchParams.set('view', layout);
+            window.history.replaceState({}, '', url);
+            render();
+        }
 
         async function fetchData() {
             try {
@@ -258,9 +1123,25 @@
             if (isRefreshing) return;
             isRefreshing = true;
             document.getElementById('refreshBtn').querySelector('svg').classList.add('animate-spin');
-            try { await fetch('/api/refresh', { method: 'POST' }); await fetchData(); } catch(e) {}
-            isRefreshing = false;
-            document.getElementById('refreshBtn').querySelector('svg').classList.remove('animate-spin');
+            try {
+                await fetch('/api/refresh', { method: 'POST' });
+                await fetchData();
+            } catch(e) {
+                console.error("Refresh failed", e);
+            } finally {
+                isRefreshing = false;
+                document.getElementById('refreshBtn').querySelector('svg').classList.remove('animate-spin');
+            }
+        }
+
+        function scheduleLoginReturnRefresh() {
+            if (!loginReturnRefreshPending || document.hidden) return;
+            clearTimeout(loginReturnRefreshTimer);
+            loginReturnRefreshTimer = setTimeout(() => {
+                if (!loginReturnRefreshPending || document.hidden) return;
+                loginReturnRefreshPending = false;
+                manualRefresh();
+            }, 800);
         }
 
         function fmtTime(ts) {
@@ -312,6 +1193,47 @@
             return provider ? provider.charAt(0).toUpperCase() + provider.slice(1) : 'Unknown';
         }
 
+        function isUnauthorizedAccount(account) {
+            const error = String(account?.error || '');
+            return account?.status !== 'ok' && (error.includes('HTTP 401') || error.includes('401'));
+        }
+
+        function accountStatusDotClass(account) {
+            if (account.status === 'ok') return 'bg-emerald-500';
+            if (isUnauthorizedAccount(account)) return 'bg-white/15 border border-white/20';
+            if (account.status === 'offline') return 'bg-white/20';
+            return 'bg-red-500';
+        }
+
+        function accountStatusLabel(account) {
+            if (isUnauthorizedAccount(account)) return 'Inactive';
+            if (account.status === 'offline') return 'No Session';
+            return account.error || 'Check Login';
+        }
+
+        function renderCredentialSummary(account) {
+            const details = getAccountDetails(account);
+            const email = detailValue(account, 'email');
+            const passwordLabel = details.password ? 'Saved' : '--';
+            const sellerLabel = details.purchase_link ? 'Link' : '--';
+            return `
+                <div class="vault-mini">
+                    <button class="vault-mini-cell" title="Copy email" onclick='copyAccountField(${jsArg(account.id)}, "email")'>
+                        <div class="text-label text-[6px]">Email</div>
+                        <div class="truncate text-[9px] font-black text-white/70 mt-1">${escapeHtml(email || '--')}</div>
+                    </button>
+                    <button class="vault-mini-cell" title="Copy password" onclick='copyAccountField(${jsArg(account.id)}, "password")'>
+                        <div class="text-label text-[6px]">Pass</div>
+                        <div class="truncate text-[9px] font-black text-white/70 mt-1">${escapeHtml(passwordLabel)}</div>
+                    </button>
+                    <button class="vault-mini-cell" title="Open seller link" onclick='openPurchaseLink(${jsArg(account.id)})'>
+                        <div class="text-label text-[6px]">Seller</div>
+                        <div class="truncate text-[9px] font-black text-white/70 mt-1">${escapeHtml(sellerLabel)}</div>
+                    </button>
+                </div>
+            `;
+        }
+
         function getSessionResetLabel(session, usagePct) {
             if (session?.remaining_seconds == null) {
                 return usagePct === 0 ? 'READY' : '--';
@@ -322,6 +1244,19 @@
         function getWeeklyResetLabel(weekly) {
             if (weekly?.remaining_seconds == null) return '--';
             return fmtResetIn(weekly.remaining_seconds);
+        }
+
+        function getWeeklySortValue(account) {
+            const remaining = account?.weekly?.remaining_seconds;
+            return Number.isFinite(remaining) ? remaining : Number.MAX_SAFE_INTEGER;
+        }
+
+        function sortAccountsByWeeklyReset(accounts) {
+            return [...accounts].sort((a, b) => {
+                const diff = getWeeklySortValue(a) - getWeeklySortValue(b);
+                if (diff !== 0) return diff;
+                return getAccountTitle(a).localeCompare(getAccountTitle(b), 'en', { sensitivity: 'base' });
+            });
         }
 
         function buildQueuePriorityMap(accounts) {
@@ -335,8 +1270,25 @@
         }
 
         function fitDashboardToViewport() {
-            // Skalowanie nie jest już potrzebne przy użyciu flex-1 i grid-auto-rows: 1fr
-            // Wszystko wypełni ekran naturalnie dzięki CSS.
+            const shell = document.getElementById('dashboardShell');
+            if (!shell) return;
+
+            shell.style.transform = '';
+            shell.style.width = '';
+            shell.style.height = '';
+
+            const availableHeight = window.innerHeight - 32;
+            const naturalHeight = shell.scrollHeight;
+            const scale = naturalHeight > availableHeight
+                ? Math.max(0.82, availableHeight / naturalHeight)
+                : 1;
+
+            if (scale < 1) {
+                shell.style.transformOrigin = 'top left';
+                shell.style.transform = `scale(${scale})`;
+                shell.style.width = `${100 / scale}%`;
+                shell.style.height = `${availableHeight / scale}px`;
+            }
         }
 
         function scheduleViewportFit() {
@@ -355,10 +1307,20 @@
             return 'text-white';
         }
 
+        function accentMetricTextColorClass(pct) {
+            if (pct >= 85) return 'text-rose-500';
+            if (pct >= 50) return 'text-amber-400';
+            return 'text-emerald-400';
+        }
+
         function statusBorderColor(pct) {
             if (pct >= 85) return 'rgba(244, 63, 94, 0.42)';
             if (pct >= 50) return 'rgba(251, 191, 36, 0.42)';
             return 'rgba(255, 255, 255, 0.1)';
+        }
+
+        function sessionMetricTextGlowStyle(pct) {
+            return 'text-shadow: none;';
         }
 
         function providerAccentTextClass(provider) {
@@ -373,12 +1335,628 @@
             return 'bg-white/5 border-white/10';
         }
 
+        function fmtUsageValue(value) {
+            const n = Number(value || 0);
+            if (n >= 1000) return `${(n / 1000).toFixed(1)}K`;
+            if (n >= 100) return Math.round(n).toString();
+            if (n >= 10) return n.toFixed(1);
+            return n.toFixed(2).replace(/\.00$/, '');
+        }
+
+        function getCodexTokenAccounts(accounts) {
+            return accounts.filter(a => a.provider === 'codex' && a.token_usage?.summary);
+        }
+
+        function buildTokenStats(accounts) {
+            const codex = getCodexTokenAccounts(accounts);
+            const totals = { last_24h: 0, last_7d: 0, last_30d: 0 };
+            const dayMap = new Map();
+            const surfaceTotals = new Map();
+
+            codex.forEach(account => {
+                const summary = account.token_usage.summary;
+                totals.last_24h += Number(summary.last_24h || 0);
+                totals.last_7d += Number(summary.last_7d || 0);
+                totals.last_30d += Number(summary.last_30d || 0);
+
+                (account.token_usage.daily || []).forEach(day => {
+                    dayMap.set(day.date, (dayMap.get(day.date) || 0) + Number(day.total || 0));
+                    Object.entries(day.surfaces || {}).forEach(([name, value]) => {
+                        surfaceTotals.set(name, (surfaceTotals.get(name) || 0) + Number(value || 0));
+                    });
+                });
+            });
+
+            const daily = [...dayMap.entries()]
+                .sort(([a], [b]) => a.localeCompare(b))
+                .map(([date, total]) => ({ date, total }));
+            const surfaces = [...surfaceTotals.entries()]
+                .sort((a, b) => b[1] - a[1])
+                .map(([name, total]) => ({ name, total }));
+            const accountRows = accounts.map(account => ({
+                account,
+                name: getAccountTitle(account),
+                profile: getProfileBadge(account.profile),
+                provider: account.provider,
+                plan: account.plan || 'unknown',
+                token24: Number(account.token_usage?.summary?.last_24h || 0),
+                token7: Number(account.token_usage?.summary?.last_7d || 0),
+                token30: Number(account.token_usage?.summary?.last_30d || 0),
+                session: Number(account.session?.usage_pct || 0),
+                week: Number(account.weekly?.usage_pct || 0),
+                daily: account.token_usage?.daily || [],
+            }));
+
+            return { codex, totals, daily, surfaces, accountRows };
+        }
+
+        function chartModeButton(mode, label) {
+            const active = selectedTokenChartMode === mode ? 'active' : '';
+            return `<button class="chart-mode-button ${active}" onclick="setTokenChartMode('${mode}')">${label}</button>`;
+        }
+
+        function renderAccountBarChart(rows, metric, unit = '') {
+            const sorted = [...rows].sort((a, b) => Number(b[metric] || 0) - Number(a[metric] || 0));
+            const maxValue = Math.max(...sorted.map(row => Number(row[metric] || 0)), 1);
+            return `
+                <div class="analytics-stage metric-surface-3d p-3">
+                    <div class="account-chart-list">
+                        ${sorted.map(row => {
+                            const value = Number(row[metric] || 0);
+                            const width = Math.max(value > 0 ? 3 : 1, (value / maxValue) * 100);
+                            const colorClass = metric === 'session' || metric === 'week' ? statusColorClass(value) : 'bg-emerald-500';
+                            return `
+                                <div class="account-chart-row" title="${row.name}: ${fmtUsageValue(value)}${unit}">
+                                    <div class="account-chart-name font-black italic uppercase ${providerAccentTextClass(row.provider)}">${row.name}</div>
+                                    <div class="u-track h-1.5"><div class="u-fill ${colorClass}" style="width:${width}%"></div></div>
+                                    <div class="text-right font-black italic text-white/70">${metric === 'session' || metric === 'week' ? Math.round(value) + '%' : fmtUsageValue(value)}</div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAccountHeatmap(rows) {
+            const sorted = [...rows].sort((a, b) => Number(b.token7 || 0) - Number(a.token7 || 0));
+            const max24 = Math.max(...sorted.map(row => row.token24), 1);
+            const max7 = Math.max(...sorted.map(row => row.token7), 1);
+            const max30 = Math.max(...sorted.map(row => row.token30), 1);
+            const cells = [
+                ['24H', 'token24', max24],
+                ['7D', 'token7', max7],
+                ['30D', 'token30', max30],
+            ];
+            return `
+                <div class="analytics-stage metric-surface-3d p-3">
+                    <div class="grid gap-1.5">
+                        ${sorted.map(row => `
+                            <div class="grid grid-cols-[minmax(82px,1fr)_repeat(3,42px)] gap-1.5 items-center">
+                                <div class="account-chart-name font-black italic uppercase ${providerAccentTextClass(row.provider)}">${row.name}</div>
+                                ${cells.map(([label, key, max]) => {
+                                    const value = Number(row[key] || 0);
+                                    const intensity = Math.max(0.08, value / max);
+                                    return `<div class="heatmap-cell !aspect-auto h-4 grid place-items-center text-[7px] font-black italic" title="${row.name} ${label}: ${fmtUsageValue(value)}" style="background:rgba(16,185,129,${0.08 + intensity * 0.82});">${label}</div>`;
+                                }).join('')}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAccountShareChart(rows) {
+            const palette = ['#34d399', '#10b981', '#06b6d4', '#22c55e', '#84cc16', '#64748b'];
+            const top = [...rows].filter(row => row.token7 > 0).sort((a, b) => b.token7 - a.token7).slice(0, 6);
+            const total = top.reduce((sum, row) => sum + Number(row.token7 || 0), 0) || 1;
+            let cursor = 0;
+            const segments = top.map((row, index) => {
+                const size = (Number(row.token7 || 0) / total) * 100;
+                const start = cursor;
+                cursor += size;
+                return `${palette[index % palette.length]} ${start.toFixed(2)}% ${cursor.toFixed(2)}%`;
+            }).join(', ');
+            const background = segments || 'rgba(255,255,255,0.06) 0% 100%';
+            return `
+                <div class="analytics-stage metric-surface-3d p-3">
+                    <div class="donut-layout">
+                        <div class="donut-ring" style="background:conic-gradient(${background});">
+                            <div class="donut-center">
+                                <div>
+                                    <div class="text-label text-[7px]">Total</div>
+                                    <div class="metric-value-secondary font-black italic text-emerald-400">${fmtUsageValue(total)}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid gap-1.5">
+                            ${top.map((row, index) => `
+                                <div>
+                                    <div class="flex justify-between items-baseline mb-1">
+                                        <span class="account-chart-name font-black italic uppercase ${providerAccentTextClass(row.provider)}">${row.name}</span>
+                                        <span class="font-black italic text-emerald-400">${fmtUsageValue(row.token7)}</span>
+                                    </div>
+                                    <div class="u-track h-1">
+                                        <div class="u-fill" style="width:${Math.max(2, (row.token7 / total) * 100)}%; background:${palette[index % palette.length]};"></div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSelectedTokenChart(stats) {
+            if (selectedTokenChartMode === 'token30') return renderAccountBarChart(stats.accountRows, 'token30');
+            if (selectedTokenChartMode === 'token24') return renderAccountBarChart(stats.accountRows, 'token24');
+            if (selectedTokenChartMode === 'session') return renderAccountBarChart(stats.accountRows, 'session', '%');
+            if (selectedTokenChartMode === 'week') return renderAccountBarChart(stats.accountRows, 'week', '%');
+            if (selectedTokenChartMode === 'share') return renderAccountShareChart(stats.accountRows);
+            return renderAccountBarChart(stats.accountRows, 'token7');
+        }
+
+        const analyticsLayouts = [
+            { id: 'ranking', label: 'Ranking', subtitle: 'największe konta w wybranym zakresie' },
+            { id: 'trading', label: 'Desk', subtitle: 'tabela kont z trendem floty' },
+            { id: 'command', label: 'Command', subtitle: 'centralny wykres kolumnowy' },
+            { id: 'heatmap', label: 'Heatmap', subtitle: 'konta kontra ostatnie dni' },
+            { id: 'cards', label: 'Cards', subtitle: 'karty analityczne kont' },
+            { id: 'matrix', label: 'Matrix', subtitle: 'macierz decyzyjna' },
+            { id: 'fleet', label: 'Fleet', subtitle: 'udział kont w zużyciu' },
+            { id: 'risk', label: 'Risk', subtitle: 'tablica ryzyka i gotowości' },
+            { id: 'pro', label: 'Pro', subtitle: 'ranking, heatmapa i ryzyko' },
+        ];
+
+        function layoutModeButton(layout, index) {
+            const active = selectedAnalyticsLayout === layout.id ? 'active' : '';
+            return `<button class="chart-mode-button ${active}" onclick="setAnalyticsLayout('${layout.id}')" title="${layout.subtitle}">${String(index + 1).padStart(2, '0')}</button>`;
+        }
+
+        function selectedMetricKey() {
+            if (selectedTokenChartMode === 'token24') return 'token24';
+            if (selectedTokenChartMode === 'token30') return 'token30';
+            if (selectedTokenChartMode === 'session') return 'session';
+            if (selectedTokenChartMode === 'week') return 'week';
+            return 'token7';
+        }
+
+        function selectedMetricLabel() {
+            if (selectedTokenChartMode === 'token24') return '24H token index';
+            if (selectedTokenChartMode === 'token30') return '30D token index';
+            if (selectedTokenChartMode === 'session') return '5H limit';
+            if (selectedTokenChartMode === 'week') return 'Weekly limit';
+            if (selectedTokenChartMode === 'share') return '7D share';
+            return '7D token index';
+        }
+
+        function metricValueLabel(value, metric = selectedMetricKey()) {
+            return metric === 'session' || metric === 'week' ? `${Math.round(value)}%` : fmtUsageValue(value);
+        }
+
+        function sortedRowsForMetric(rows, metric = selectedMetricKey()) {
+            if (selectedTokenChartMode === 'share') metric = 'token7';
+            return [...rows].sort((a, b) => {
+                const diff = Number(b[metric] || 0) - Number(a[metric] || 0);
+                if (diff !== 0) return diff;
+                return a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });
+            });
+        }
+
+        function riskLabel(row) {
+            if (row.session >= 85) return { text: '5H HOT', cls: 'text-rose-400' };
+            if (row.week >= 85) return { text: 'WEEK HOT', cls: 'text-rose-400' };
+            if (row.token7 === 0 && row.token30 === 0 && row.provider === 'codex') return { text: 'NO FLOW', cls: 'text-amber-300' };
+            if (row.session < 45 && row.week < 60) return { text: 'READY', cls: 'text-emerald-400' };
+            return { text: 'WATCH', cls: 'text-white/55' };
+        }
+
+        function renderRangeButtons() {
+            return `
+                <div class="chart-mode-strip">
+                    ${chartModeButton('token24', '24H')}
+                    ${chartModeButton('token7', '7D')}
+                    ${chartModeButton('token30', '30D')}
+                    ${chartModeButton('session', '5H')}
+                    ${chartModeButton('week', 'Week')}
+                    ${chartModeButton('share', 'Share')}
+                </div>
+            `;
+        }
+
+        function renderBigRanking(rows, metric = selectedMetricKey()) {
+            const sorted = sortedRowsForMetric(rows, metric);
+            const maxValue = Math.max(...sorted.map(row => Number(row[metric] || 0)), 1);
+            return `
+                <div class="canvas-panel metric-surface-3d p-4">
+                    <div class="big-bars">
+                        ${sorted.map(row => {
+                            const value = Number(row[metric] || 0);
+                            const colorClass = metric === 'session' || metric === 'week' ? statusColorClass(value) : 'bg-emerald-500';
+                            return `
+                                <div class="big-bar-row">
+                                    <div class="min-w-0">
+                                        <div class="font-black italic uppercase truncate ${providerAccentTextClass(row.provider)}">${row.name}</div>
+                                    </div>
+                                    <div class="u-track h-2"><div class="u-fill ${colorClass}" style="width:${Math.max(value > 0 ? 2 : 1, (value / maxValue) * 100)}%"></div></div>
+                                    <div class="text-right font-black italic text-white/80">${metricValueLabel(value, metric)}</div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTradingDesk(stats) {
+            const rows = sortedRowsForMetric(stats.accountRows, 'token7');
+            const maxDay = Math.max(...stats.daily.map(day => day.total), 1);
+            const width = 760;
+            const height = 92;
+            const points = stats.daily.map((day, index) => {
+                const x = stats.daily.length <= 1 ? 0 : (index / (stats.daily.length - 1)) * width;
+                const y = height - (Number(day.total || 0) / maxDay) * (height - 12) - 6;
+                return `${x.toFixed(1)},${y.toFixed(1)}`;
+            }).join(' ');
+            return `
+                <div class="canvas-panel grid grid-rows-[minmax(0,1fr)_110px] gap-3">
+                    <div class="matrix-table">
+                        <div class="matrix-row text-label text-[8px] !bg-transparent !border-0">
+                            <span>Konto</span><span>24H</span><span>7D</span><span>30D</span><span>5H</span><span>Risk</span>
+                        </div>
+                        ${rows.map(row => {
+                            const risk = riskLabel(row);
+                            return `
+                                <div class="matrix-row metric-surface-3d">
+                                    <span class="font-black italic uppercase truncate ${providerAccentTextClass(row.provider)}">${row.name}</span>
+                                    <span class="font-black italic">${fmtUsageValue(row.token24)}</span>
+                                    <span class="font-black italic text-emerald-400">${fmtUsageValue(row.token7)}</span>
+                                    <span class="font-black italic">${fmtUsageValue(row.token30)}</span>
+                                    <span class="font-black italic ${accentMetricTextColorClass(row.session)}">${Math.round(row.session)}%</span>
+                                    <span class="font-black italic ${risk.cls}">${risk.text}</span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div class="metric-surface-3d rounded-xl p-3">
+                        <div class="text-label text-[7px]">Fleet 30D trend</div>
+                        <svg class="analytics-svg mt-2" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
+                            ${[0.3, 0.6].map(level => `<line x1="0" y1="${height * level}" x2="${width}" y2="${height * level}" stroke="rgba(255,255,255,0.06)" />`).join('')}
+                            <polyline points="${points}" fill="none" stroke="rgba(52,211,153,0.96)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+                        </svg>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCommandCenter(rows, metric = selectedMetricKey()) {
+            const sorted = sortedRowsForMetric(rows, metric).slice(0, 10);
+            const maxValue = Math.max(...sorted.map(row => Number(row[metric] || 0)), 1);
+            return `
+                <div class="canvas-panel metric-surface-3d p-5 grid grid-rows-[1fr_auto] gap-3">
+                    <div class="grid gap-3 items-end" style="grid-template-columns: repeat(${sorted.length}, minmax(0, 1fr));">
+                        ${sorted.map(row => {
+                            const value = Number(row[metric] || 0);
+                            return `<div class="h-full flex flex-col justify-end gap-2" title="${row.name}: ${metricValueLabel(value, metric)}">
+                                <div class="rounded-t-xl bg-emerald-500/85 shadow-[0_0_24px_rgba(16,185,129,.18)]" style="height:${Math.max(value > 0 ? 4 : 2, (value / maxValue) * 100)}%"></div>
+                                <div class="text-center font-black italic uppercase truncate text-[9px] ${providerAccentTextClass(row.provider)}">${row.name.replace(' - ', ' ')}</div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                    <div class="flex justify-between text-label text-[8px]">
+                        <span>${selectedMetricLabel()}</span>
+                        <span>${sorted.length} kont</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTokenHeatmap(stats, compact = false) {
+            const rows = sortedRowsForMetric(stats.accountRows, 'token30').filter(row => row.provider === 'codex').slice(0, 10);
+            const cellHeight = compact ? 'h-4' : 'h-7';
+            return `
+                <div class="canvas-panel metric-surface-3d p-4">
+                    <div class="heatmap-board">
+                        ${rows.map(row => {
+                            const days = row.daily.slice(-30);
+                            const max = Math.max(...days.map(day => Number(day.total || 0)), 1);
+                            return `
+                                <div class="heatmap-row">
+                                    <div class="font-black italic uppercase truncate ${providerAccentTextClass(row.provider)}">${row.name}</div>
+                                    ${days.map(day => {
+                                        const value = Number(day.total || 0);
+                                        const intensity = Math.max(0.06, value / max);
+                                        return `<div class="heatmap-cell !aspect-auto ${cellHeight}" title="${row.name} ${day.date}: ${fmtUsageValue(value)}" style="background:rgba(16,185,129,${0.08 + intensity * 0.82});"></div>`;
+                                    }).join('')}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAccountCards(rows) {
+            const sorted = sortedRowsForMetric(rows, 'token7');
+            return `
+                <div class="canvas-panel account-card-grid">
+                    ${sorted.map(row => {
+                        const risk = riskLabel(row);
+                        return `
+                            <div class="account-mini-card metric-surface-3d rounded-xl">
+                                <div class="flex justify-between gap-2">
+                                    <div class="font-black italic uppercase truncate ${providerAccentTextClass(row.provider)}">${row.name}</div>
+                                    <div class="font-black italic ${risk.cls}">${risk.text}</div>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 mt-3">
+                                    <div><div class="text-label text-[7px]">24H</div><div class="font-black italic">${fmtUsageValue(row.token24)}</div></div>
+                                    <div><div class="text-label text-[7px]">7D</div><div class="font-black italic text-emerald-400">${fmtUsageValue(row.token7)}</div></div>
+                                    <div><div class="text-label text-[7px]">30D</div><div class="font-black italic">${fmtUsageValue(row.token30)}</div></div>
+                                </div>
+                                <div class="mt-3">
+                                    <div class="flex justify-between text-label text-[7px] mb-1"><span>5H</span><span>${Math.round(row.session)}%</span></div>
+                                    <div class="mini-bar"><div class="u-fill ${statusColorClass(row.session)}" style="width:${Math.min(100, row.session)}%"></div></div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function renderMatrix(rows) {
+            const sorted = sortedRowsForMetric(rows, 'week');
+            return `
+                <div class="canvas-panel matrix-table">
+                    <div class="matrix-row text-label text-[8px] !bg-transparent !border-0">
+                        <span>Konto</span><span>24H</span><span>7D</span><span>30D</span><span>Week</span><span>Risk</span>
+                    </div>
+                    ${sorted.map(row => {
+                        const risk = riskLabel(row);
+                        return `
+                            <div class="matrix-row metric-surface-3d">
+                                <span class="font-black italic uppercase truncate ${providerAccentTextClass(row.provider)}">${row.name}</span>
+                                <span class="font-black italic">${fmtUsageValue(row.token24)}</span>
+                                <span class="font-black italic text-emerald-400">${fmtUsageValue(row.token7)}</span>
+                                <span class="font-black italic">${fmtUsageValue(row.token30)}</span>
+                                <span class="font-black italic ${accentMetricTextColorClass(row.week)}">${Math.round(row.week)}%</span>
+                                <span class="font-black italic ${risk.cls}">${risk.text}</span>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function renderFleet(stats) {
+            const rows = sortedRowsForMetric(stats.accountRows, 'token7').filter(row => row.token7 > 0).slice(0, 6);
+            return `
+                <div class="canvas-panel metric-surface-3d p-5">
+                    <div class="fleet-grid">
+                        ${renderAccountShareChart(stats.accountRows)}
+                        <div class="big-bars">
+                            ${rows.map(row => `
+                                <div class="big-bar-row !grid-cols-[minmax(130px,1fr)_2.4fr_58px]">
+                                    <span class="font-black italic uppercase truncate ${providerAccentTextClass(row.provider)}">${row.name}</span>
+                                    <div class="u-track h-2"><div class="u-fill bg-emerald-500" style="width:${Math.max(2, (row.token7 / Math.max(...rows.map(item => item.token7), 1)) * 100)}%"></div></div>
+                                    <span class="text-right font-black italic">${fmtUsageValue(row.token7)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderRiskBoard(rows) {
+            const lanes = [
+                { label: 'Available', rows: rows.filter(row => row.session < 50 && row.week < 60).slice(0, 6), cls: 'text-emerald-400' },
+                { label: 'Near Limit', rows: rows.filter(row => row.session >= 85 || row.week >= 85).slice(0, 6), cls: 'text-rose-400' },
+                { label: 'No Token Flow', rows: rows.filter(row => row.provider === 'codex' && row.token7 === 0 && row.token30 === 0).slice(0, 6), cls: 'text-amber-300' },
+                { label: 'Heavy Token', rows: sortedRowsForMetric(rows, 'token7').slice(0, 6), cls: 'text-sky-400' },
+            ];
+            return `
+                <div class="canvas-panel risk-grid">
+                    ${lanes.map(lane => `
+                        <div class="risk-lane metric-surface-3d rounded-xl">
+                            <div class="text-label ${lane.cls}">${lane.label}</div>
+                            <div class="grid gap-2 mt-4">
+                                ${lane.rows.map(row => `
+                                    <div class="rounded-lg bg-white/5 border border-white/5 px-3 py-2">
+                                        <div class="font-black italic uppercase truncate ${providerAccentTextClass(row.provider)}">${row.name}</div>
+                                        <div class="text-[9px] font-black italic uppercase text-white/45">7D ${fmtUsageValue(row.token7)} · 5H ${Math.round(row.session)}% · W ${Math.round(row.week)}%</div>
+                                    </div>
+                                `).join('') || `<div class="text-label">empty</div>`}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderRiskStrip(rows) {
+            const lanes = [
+                { label: 'Available', rows: rows.filter(row => row.session < 50 && row.week < 60).slice(0, 3), cls: 'text-emerald-400' },
+                { label: 'Near Limit', rows: rows.filter(row => row.session >= 85 || row.week >= 85).slice(0, 3), cls: 'text-rose-400' },
+                { label: 'No Token Flow', rows: rows.filter(row => row.provider === 'codex' && row.token7 === 0 && row.token30 === 0).slice(0, 3), cls: 'text-amber-300' },
+                { label: 'Heavy Token', rows: sortedRowsForMetric(rows, 'token7').slice(0, 3), cls: 'text-sky-400' },
+            ];
+            return `
+                <div class="pro-risk-strip">
+                    ${lanes.map(lane => `
+                        <div class="metric-surface-3d rounded-xl p-3 min-w-0">
+                            <div class="text-label ${lane.cls} text-[7px]">${lane.label}</div>
+                            <div class="grid gap-1.5 mt-2">
+                                ${lane.rows.map(row => `
+                                    <div class="font-black italic uppercase truncate ${providerAccentTextClass(row.provider)}">${row.name}</div>
+                                `).join('') || `<div class="text-label text-[7px]">empty</div>`}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderAnalystPro(stats) {
+            return `
+                <div class="canvas-panel pro-grid">
+                    <div class="min-h-0">${renderBigRanking(stats.accountRows, selectedMetricKey())}</div>
+                    <div class="min-h-0">${renderTokenHeatmap(stats, true)}</div>
+                    ${renderRiskStrip(stats.accountRows)}
+                </div>
+            `;
+        }
+
+        function renderSelectedAnalyticsLayout(stats) {
+            if (selectedAnalyticsLayout === 'trading') return renderTradingDesk(stats);
+            if (selectedAnalyticsLayout === 'command') return renderCommandCenter(stats.accountRows, selectedMetricKey());
+            if (selectedAnalyticsLayout === 'heatmap') return renderTokenHeatmap(stats);
+            if (selectedAnalyticsLayout === 'cards') return renderAccountCards(stats.accountRows);
+            if (selectedAnalyticsLayout === 'matrix') return renderMatrix(stats.accountRows);
+            if (selectedAnalyticsLayout === 'fleet') return renderFleet(stats);
+            if (selectedAnalyticsLayout === 'risk') return renderRiskBoard(stats.accountRows);
+            if (selectedAnalyticsLayout === 'pro') return renderAnalystPro(stats);
+            return renderBigRanking(stats.accountRows, selectedMetricKey());
+        }
+
+        function renderTokenStatsPage(accounts) {
+            const stats = buildTokenStats(accounts);
+            const activeAccounts = accounts.filter(a => a.status === 'ok');
+            const avgSession = activeAccounts.length ? activeAccounts.reduce((sum, a) => sum + Number(a.session?.usage_pct || 0), 0) / activeAccounts.length : 0;
+            const avgWeekly = activeAccounts.length ? activeAccounts.reduce((sum, a) => sum + Number(a.weekly?.usage_pct || 0), 0) / activeAccounts.length : 0;
+            const providers = [...new Set(accounts.map(a => a.provider))].join(' / ');
+            const metric = selectedMetricKey();
+            const currentLayout = analyticsLayouts.find(layout => layout.id === selectedAnalyticsLayout) || analyticsLayouts[8];
+            const rankedRows = sortedRowsForMetric(stats.accountRows, metric);
+            const tokenLeaders = sortedRowsForMetric(stats.accountRows, 'token7').filter(row => row.token7 > 0);
+            const silentCodex = stats.accountRows.filter(row => row.provider === 'codex' && row.token7 === 0 && row.token30 === 0);
+            const hotAccounts = stats.accountRows.filter(row => row.session >= 85 || row.week >= 85);
+            const topMetricRow = rankedRows[0];
+
+            if (!stats.codex.length) {
+                return `
+                    <div class="analytics-workbench">
+                        <div class="token-panel card-3d-cinematic col-span-3 flex items-center justify-center">
+                            <div class="text-label">No token telemetry available yet</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="analytics-workbench">
+                    <div class="analytics-topbar card-3d-cinematic">
+                        <div>
+                            <div class="text-label">AI Account Intelligence</div>
+                            <div class="text-title text-[1.35rem] mt-0.5">Token Analytics</div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <div class="text-label text-[7px]">Layout views</div>
+                                <div class="font-black italic uppercase text-white/55 text-[10px]">${currentLayout.label}</div>
+                            </div>
+                            <div class="layout-switcher">
+                                ${analyticsLayouts.map((layout, index) => layoutModeButton(layout, index)).join('')}
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <div class="text-label text-[7px]">Metric</div>
+                                <div class="font-black italic uppercase text-white/55 text-[10px]">${selectedMetricLabel()}</div>
+                            </div>
+                            ${renderRangeButtons()}
+                        </div>
+                    </div>
+
+                    <div class="analytics-body">
+                        <aside class="analytics-side card-3d-cinematic">
+                            <div class="text-label">Fleet snapshot</div>
+                            <div class="grid grid-cols-2 gap-2 mt-3">
+                                <div class="token-kpi metric-surface-3d">
+                                    <div class="text-label text-[7px]">Active</div>
+                                    <div class="metric-value-secondary font-black italic text-emerald-400 mt-2">${activeAccounts.length}/${accounts.length}</div>
+                                </div>
+                                <div class="token-kpi metric-surface-3d">
+                                    <div class="text-label text-[7px]">Codex feeds</div>
+                                    <div class="metric-value-secondary font-black italic text-emerald-400 mt-2">${stats.codex.length}</div>
+                                </div>
+                                <div class="token-kpi metric-surface-3d">
+                                    <div class="text-label text-[7px]">Avg 5h</div>
+                                    <div class="metric-value-secondary font-black italic ${accentMetricTextColorClass(avgSession)} mt-2">${Math.round(avgSession)}%</div>
+                                </div>
+                                <div class="token-kpi metric-surface-3d">
+                                    <div class="text-label text-[7px]">Avg Week</div>
+                                    <div class="metric-value-secondary font-black italic ${accentMetricTextColorClass(avgWeekly)} mt-2">${Math.round(avgWeekly)}%</div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2 mt-3">
+                                <div class="metric-surface-3d rounded-xl p-2">
+                                    <div class="text-label text-[7px]">24H</div>
+                                    <div class="font-black italic text-emerald-400 mt-1">${fmtUsageValue(stats.totals.last_24h)}</div>
+                                </div>
+                                <div class="metric-surface-3d rounded-xl p-2">
+                                    <div class="text-label text-[7px]">7D</div>
+                                    <div class="font-black italic text-emerald-400 mt-1">${fmtUsageValue(stats.totals.last_7d)}</div>
+                                </div>
+                                <div class="metric-surface-3d rounded-xl p-2">
+                                    <div class="text-label text-[7px]">30D</div>
+                                    <div class="font-black italic text-emerald-400 mt-1">${fmtUsageValue(stats.totals.last_30d)}</div>
+                                </div>
+                            </div>
+
+                            <div class="metric-surface-3d rounded-xl p-3 mt-3">
+                                <div class="text-label text-[7px]">Current leader</div>
+                                <div class="font-black italic uppercase truncate ${providerAccentTextClass(topMetricRow.provider)} mt-2">${topMetricRow.name}</div>
+                                <div class="text-emerald-400 font-black italic mt-1">${metricValueLabel(Number(topMetricRow[metric] || 0), metric)}</div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 mt-3">
+                                <div class="metric-surface-3d rounded-xl p-3">
+                                    <div class="text-label text-[7px]">Hot</div>
+                                    <div class="metric-value-secondary font-black italic text-rose-400 mt-2">${hotAccounts.length}</div>
+                                </div>
+                                <div class="metric-surface-3d rounded-xl p-3">
+                                    <div class="text-label text-[7px]">No flow</div>
+                                    <div class="metric-value-secondary font-black italic text-amber-300 mt-2">${silentCodex.length}</div>
+                                </div>
+                            </div>
+
+                            <div class="mt-3">
+                                <div class="text-label text-[7px] mb-2">Token leaders 7D</div>
+                                <div class="grid gap-1.5">
+                                    ${tokenLeaders.slice(0, 5).map(row => `
+                                        <div class="metric-surface-3d rounded-lg px-2.5 py-2 grid grid-cols-[minmax(0,1fr)_44px] gap-2 items-center">
+                                            <div class="font-black italic uppercase truncate ${providerAccentTextClass(row.provider)}">${row.name}</div>
+                                            <div class="text-right font-black italic text-emerald-400">${fmtUsageValue(row.token7)}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div class="metric-surface-3d rounded-xl p-3 mt-3">
+                                <div class="text-label text-[7px]">Providers</div>
+                                <div class="font-black italic uppercase text-white/70 mt-1">${providers}</div>
+                            </div>
+                        </aside>
+
+                        <section class="analytics-main card-3d-cinematic">
+                            <div class="analytics-canvas">
+                                ${renderSelectedAnalyticsLayout(stats)}
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            `;
+        }
+
         function render() {
             if (!state) return;
             const accounts = state.accounts || [];
+            const sortedAccounts = sortAccountsByWeeklyReset(accounts);
 
-            document.getElementById('statusDots').innerHTML = accounts.map(a => `
-                <div class="w-1.5 h-1.5 rounded-full ${a.status === 'ok' ? 'bg-emerald-500' : (a.status === 'offline' ? 'bg-white/20' : 'bg-red-500')}" title="${getAccountTitle(a)}: ${a.status}"></div>
+            document.getElementById('statusDots').innerHTML = sortedAccounts.map(a => `
+                <div class="w-1.5 h-1.5 rounded-full ${accountStatusDotClass(a)}" title="${getAccountTitle(a)}: ${accountStatusLabel(a)}"></div>
             `).join('');
             
             document.getElementById('lastFetch').textContent = state.last_fetch ? `Pulse: ${fmtTime(state.last_fetch)}` : 'Wait...';
@@ -391,13 +1969,39 @@
 
 
 
-            document.getElementById('agentsGrid').innerHTML = accounts.map(a => {
+            const accountPageCount = Math.max(1, Math.ceil(sortedAccounts.length / PAGE_SIZE));
+            const pageCount = accountPageCount + 1;
+            if (currentPage >= pageCount) currentPage = pageCount - 1;
+            if (currentPage < 0) currentPage = 0;
+            const pageStart = currentPage * PAGE_SIZE;
+            const pageAccounts = sortedAccounts.slice(pageStart, pageStart + PAGE_SIZE);
+
+            const pager = document.getElementById('pager');
+            if (pageCount > 1) {
+                pager.classList.remove('hidden');
+                document.getElementById('pagerLabel').textContent = `${currentPage + 1} / ${pageCount}`;
+                document.getElementById('pagerPrev').disabled = currentPage === 0;
+                document.getElementById('pagerNext').disabled = currentPage >= pageCount - 1;
+            } else {
+                pager.classList.add('hidden');
+            }
+
+            if (currentPage >= accountPageCount) {
+                const grid = document.getElementById('agentsGrid');
+                grid.classList.add('stats-mode');
+                grid.innerHTML = renderTokenStatsPage(accounts);
+                scheduleViewportFit();
+                return;
+            }
+
+            const grid = document.getElementById('agentsGrid');
+            grid.classList.remove('stats-mode');
+            grid.innerHTML = pageAccounts.map(a => {
                 const sPct = a.session?.usage_pct || 0;
                 const wPct = a.weekly?.usage_pct || 0;
                 const isOk = a.status === 'ok';
                 const accountTitle = getAccountTitle(a);
                 const profileBadge = getProfileBadge(a.profile);
-                const providerLabel = getProviderLabel(a.provider);
                 const sessionReset = getSessionResetLabel(a.session, sPct);
                 const sessionResetAt = fmtResetAt(a.session?.reset_at);
                 const weeklyReset = getWeeklyResetLabel(a.weekly);
@@ -407,61 +2011,69 @@
                 const sessionBorderColor = statusBorderColor(sPct);
                 const weeklyBorderColor = statusBorderColor(wPct);
                 const sessionTextClass = statusTextColorClass(sPct);
+                const resetMetricTextClass = accentMetricTextColorClass(sPct);
+                const weeklyMetricTextClass = accentMetricTextColorClass(wPct);
+                const resetMetricTextGlowStyle = sessionMetricTextGlowStyle(sPct);
                 const providerAccentClass = providerAccentTextClass(a.provider);
+                const addedDateLabel = formatAddedDate(getAccountDetails(a).added_date);
+                const planLabel = a.plan || 'Unknown';
+                const planBadgeClass = planTierBadgeClass(planLabel);
+                const isUnauthorized = isUnauthorizedAccount(a);
                 const statusDotClass = a.status === 'ok'
                     ? 'bg-emerald-500'
                     : (a.status === 'offline' ? 'bg-white/25' : 'bg-rose-500 shadow-[0_0_10px_#f43f5e]');
 
                 return `
-                    <div class="agent-card-panel card-3d-cinematic p-3 group flex flex-col justify-between h-full overflow-hidden relative">
-                        ${!isOk ? `<div class="absolute inset-0 bg-background/60 z-10 flex items-center justify-center">
-                            <div class="text-[10px] font-black italic uppercase tracking-[0.2em] px-3 py-1 bg-black/80 border border-white/10 rounded-full text-white/40">
-                                ${a.status === 'offline' ? 'No Session' : (a.error || 'Check Login')}
+                    <div class="agent-card-panel card-3d-cinematic p-3 group flex flex-col h-full overflow-hidden relative ${isUnauthorized ? 'account-inactive' : ''}">
+                        ${!isOk ? `<div class="absolute top-2 right-2 z-20 pointer-events-none">
+                            <div class="text-[9px] font-black italic uppercase px-2.5 py-1 border rounded-full ${isUnauthorized ? 'inactive-account-badge' : 'bg-black/80 border-rose-500/25 text-rose-200/70'}">
+                                ${accountStatusLabel(a)}
                             </div>
                         </div>` : ''}
 
-                        <div class="grid grid-cols-[38px_minmax(0,1fr)] gap-2.5 h-full">
+                        <div class="grid grid-cols-[32px_minmax(0,1fr)] gap-2 h-full">
                             <div class="agent-rail-stack agent-rail shrink-0">
-                                <div class="agent-rail-top metric-surface-3d rounded-2xl px-1.5 py-2.5 flex items-start justify-center ${sessionSurfaceClass}" style="border-color:${sessionBorderColor};">
+                                <button type="button" class="agent-rail-top metric-surface-3d rounded-2xl px-1 py-2 flex items-start justify-center ${sessionSurfaceClass}" style="border-color:${sessionBorderColor};" title="Open Firefox ${profileBadge}" onclick='openFirefoxProfile(${jsArg(a.profile)})'>
                                     <span class="text-[10px] font-black uppercase tracking-[0.18em] ${sessionTextClass}">${profileBadge}</span>
-                                </div>
-                                <div class="agent-rail-bottom metric-surface-3d rounded-2xl px-1.5 py-2 flex items-center justify-center ${weeklySurfaceClass}" style="border-color:${weeklyBorderColor};">
+                                </button>
+                                <div class="agent-rail-bottom metric-surface-3d rounded-2xl px-1 py-1.5 flex items-center justify-center ${weeklySurfaceClass}" style="border-color:${weeklyBorderColor};">
                                     <span class="w-2 h-2 rounded-full ${statusColorClass(wPct)}"></span>
                                 </div>
                             </div>
 
-                            <div class="min-w-0 flex flex-col ${!isOk ? 'opacity-30' : ''}">
+                            <div class="min-w-0 flex flex-col">
                                 <div class="min-w-0">
-                                    <div class="flex items-center justify-between gap-2 mb-0.5">
-                                        <div class="text-label text-[8px] opacity-60">${providerLabel} Account</div>
-                                        <div class="plan-badge px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[9px] font-black uppercase tracking-[0.14em] text-white/55 shrink-0">${a.plan || 'Unknown'}</div>
+                                    <div class="account-card-heading">
+                                        <h3 class="account-title-inline agent-title font-black italic tracking-[-0.04em] uppercase ${providerAccentClass} transition-colors">${accountTitle}</h3>
+                                        <span class="added-date-badge">${escapeHtml(addedDateLabel)}</span>
+                                        <span class="plan-tier-badge plan-badge ${planBadgeClass}">${escapeHtml(planLabel)}</span>
                                     </div>
-                                    <h3 class="agent-title font-black italic tracking-[-0.05em] uppercase leading-tight ${providerAccentClass} transition-colors truncate">${accountTitle}</h3>
+                                    ${renderCredentialSummary(a)}
                                 </div>
 
                                 <div class="grid grid-cols-2 gap-2 mt-2.5">
                                     <div class="metric-box-primary metric-surface-3d rounded-2xl">
                                         <div class="text-label text-[7px]">Reset 5h</div>
-                                        <div class="metric-value-primary font-black italic tracking-[-0.06em] text-white mt-1">${sessionReset}</div>
+                                        <div class="metric-value-primary font-black italic tracking-[-0.06em] mt-0.5 ${resetMetricTextClass}" style="${resetMetricTextGlowStyle}">${sessionReset}</div>
                                     </div>
                                     <div class="metric-box-primary metric-surface-3d rounded-2xl">
                                         <div class="text-label text-[7px]">Reset At</div>
-                                        <div class="metric-value-secondary font-black italic tracking-[-0.05em] text-white mt-2">${sessionResetAt}</div>
+                                        <div class="metric-value-secondary font-black italic tracking-[-0.05em] mt-1.5 ${resetMetricTextClass}" style="${resetMetricTextGlowStyle}">${sessionResetAt}</div>
                                     </div>
                                 </div>
 
                                 <div class="grid grid-cols-2 gap-2 mt-2">
                                     <div class="metric-box-tertiary metric-surface-3d rounded-2xl">
                                         <div class="text-label text-[7px]">Week In</div>
-                                        <div class="metric-value-tertiary font-black italic text-white mt-1">${weeklyReset}</div>
+                                        <div class="metric-value-tertiary font-black italic mt-1 ${weeklyMetricTextClass}">${weeklyReset}</div>
                                     </div>
                                     <div class="metric-box-tertiary metric-surface-3d rounded-2xl">
                                         <div class="text-label text-[7px]">Week Reset</div>
-                                        <div class="metric-value-tertiary font-black italic text-white mt-1">${weeklyResetAt}</div>
+                                        <div class="metric-value-tertiary font-black italic mt-1 ${weeklyMetricTextClass}">${weeklyResetAt}</div>
                                     </div>
                                 </div>
 
-                                <div class="flex-1 flex flex-col justify-end gap-2.5 mt-2.5">
+                                <div class="flex flex-col gap-2.5 mt-4">
                                     <div class="u-bar">
                                         <div class="flex justify-between items-baseline mb-1">
                                             <span class="text-label text-[8px]">Session</span>
@@ -494,6 +2106,8 @@
 
         window.addEventListener('resize', scheduleViewportFit);
         window.addEventListener('load', scheduleViewportFit);
+        window.addEventListener('focus', scheduleLoginReturnRefresh);
+        document.addEventListener('visibilitychange', scheduleLoginReturnRefresh);
         if (document.fonts?.ready) {
             document.fonts.ready.then(scheduleViewportFit);
         }

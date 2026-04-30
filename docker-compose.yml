@@ -95,6 +95,70 @@ services:
       retries: 5
       start_period: 30s
 
+  firefox_7:
+    image: jlesage/firefox:latest
+    ports:
+      - "5807:5800"
+    volumes:
+      - firefox_7_data:/config
+    environment:
+      - TZ=Europe/Warsaw
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:5800 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  firefox_8:
+    image: jlesage/firefox:latest
+    ports:
+      - "5808:5800"
+    volumes:
+      - firefox_8_data:/config
+    environment:
+      - TZ=Europe/Warsaw
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:5800 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  firefox_9:
+    image: jlesage/firefox:latest
+    ports:
+      - "5809:5800"
+    volumes:
+      - firefox_9_data:/config
+    environment:
+      - TZ=Europe/Warsaw
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:5800 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  firefox_10:
+    image: jlesage/firefox:latest
+    ports:
+      - "5810:5800"
+    volumes:
+      - firefox_10_data:/config
+    environment:
+      - TZ=Europe/Warsaw
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:5800 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
   dashboard:
     build: ./dashboard
     ports:
@@ -106,13 +170,19 @@ services:
       - firefox_4_data:/firefox/firefox_4:ro
       - firefox_5_data:/firefox/firefox_5:ro
       - firefox_6_data:/firefox/firefox_6:ro
+      - firefox_7_data:/firefox/firefox_7:ro
+      - firefox_8_data:/firefox/firefox_8:ro
+      - firefox_9_data:/firefox/firefox_9:ro
+      - firefox_10_data:/firefox/firefox_10:ro
       - ./dashboard:/app:ro
       - ./config:/app/config:ro
+      - ./data:/data
     environment:
       - TZ=Europe/Warsaw
       - REFRESH_INTERVAL=300
       - DEBUG=false
       - ACCOUNTS_CONFIG=/app/config/accounts.json
+      - ACCOUNT_DETAILS_PATH=/data/account-details.json
     depends_on:
       firefox_1:
         condition: service_healthy
@@ -126,6 +196,14 @@ services:
         condition: service_healthy
       firefox_6:
         condition: service_healthy
+      firefox_7:
+        condition: service_healthy
+      firefox_8:
+        condition: service_healthy
+      firefox_9:
+        condition: service_healthy
+      firefox_10:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:
@@ -135,3 +213,7 @@ volumes:
   firefox_4_data:
   firefox_5_data:
   firefox_6_data:
+  firefox_7_data:
+  firefox_8_data:
+  firefox_9_data:
+  firefox_10_data:
