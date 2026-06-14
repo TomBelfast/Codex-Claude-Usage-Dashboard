@@ -680,10 +680,19 @@ def api_account_details(account_id):
     return jsonify({"id": account_id, "details": details})
 
 
+_claude_code_cache: dict = {"data": None, "ts": 0.0}
+_CLAUDE_CODE_TTL = 60  # seconds
+
 @app.route("/api/claude-code-local")
 def api_claude_code_local():
+    now = time.monotonic()
+    if _claude_code_cache["data"] and now - _claude_code_cache["ts"] < _CLAUDE_CODE_TTL:
+        return jsonify(_claude_code_cache["data"])
     try:
-        return jsonify(fetch_claude_code_local())
+        data = fetch_claude_code_local()
+        _claude_code_cache["data"] = data
+        _claude_code_cache["ts"] = now
+        return jsonify(data)
     except Exception as exc:
         log.error("claude-code-local error: %s", exc)
         return jsonify({"error": str(exc)}), 500
@@ -809,9 +818,19 @@ def api_cookies():
 # ---------------------------------------------------------------------------
 # Startup
 # ---------------------------------------------------------------------------
+def _claude_code_prefetch():
+    try:
+        data = fetch_claude_code_local()
+        _claude_code_cache["data"] = data
+        _claude_code_cache["ts"] = time.monotonic()
+        log.info("Claude Code local cache warmed (%d active sessions)", len(data.get("active_sessions", [])))
+    except Exception as exc:
+        log.warning("Claude Code prefetch failed: %s", exc)
+
 if os.environ.get("DISABLE_BACKGROUND_THREAD", "false").lower() != "true":
     _thread = threading.Thread(target=_background_loop, daemon=True)
     _thread.start()
+    threading.Thread(target=_claude_code_prefetch, daemon=True).start()
     log.info("Agent Stats started — refresh every %ds, config=%s", REFRESH_INTERVAL, ACCOUNTS_CONFIG)
 
 
