@@ -1,3 +1,5 @@
+import glob
+import json
 import logging
 import os
 import shutil
@@ -8,7 +10,7 @@ import traceback
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from flask import Flask, Response, jsonify, request, send_file
+from flask import Flask, jsonify, request, send_file
 from curl_cffi import requests
 
 from account_details import empty_account_detail, load_account_details, save_account_detail
@@ -21,6 +23,7 @@ from provider_logic import build_cookie_header, extract_codex_email, find_email_
 # ---------------------------------------------------------------------------
 REFRESH_INTERVAL = int(os.environ.get("REFRESH_INTERVAL", "300"))
 DEBUG_MODE = os.environ.get("DEBUG", "false").lower() == "true"
+CLAUDE_DATA_PATH = Path(os.environ.get("CLAUDE_DATA_PATH", Path.home() / ".claude"))
 MOCK_DATA = os.environ.get("MOCK", "false").lower() == "true"
 REQUEST_TIMEOUT = 15
 FALLBACK_UA = "Mozilla/5.0 (X11; Linux x86_64; rv:145.0) Gecko/20100101 Firefox/145.0"
@@ -405,6 +408,136 @@ FETCHERS = {
 
 
 # ---------------------------------------------------------------------------
+# Claude Code local session reader
+# ---------------------------------------------------------------------------
+def fetch_claude_code_local():
+    projects_path = CLAUDE_DATA_PATH / "projects"
+    now = datetime.now(timezone.utc)
+    session_window = timedelta(hours=5)
+    cutoff = now - timedelta(hours=192)
+
+    sessions = {}
+
+    pattern = str(projects_path / "**" / "*.jsonl")
+    for fpath in glob.glob(pattern, recursive=True):
+        try:
+            mtime = datetime.fromtimestamp(os.path.getmtime(fpath), tz=timezone.utc)
+            if mtime < cutoff:
+                continue
+        except OSError:
+            continue
+
+        project = os.path.basename(os.path.dirname(fpath))
+        session_id = os.path.basename(fpath).replace(".jsonl", "")
+
+        try:
+            with open(fpath, encoding="utf-8", errors="ignore") as f:
+                for line in f:
+                    try:
+                        d = json.loads(line)
+                    except Exception:
+                        continue
+                    if d.get("type") != "assistant":
+                        continue
+                    ts_str = d.get("timestamp")
+                    if not ts_str:
+                        continue
+                    try:
+                        ts = datetime.fromisoformat(ts_str.replace("Z", "+00:00"))
+                    except Exception:
+                        continue
+                    if ts < cutoff:
+                        continue
+
+                    msg = d.get("message") or {}
+                    usage = msg.get("usage") or {}
+                    input_tok = usage.get("input_tokens", 0) or 0
+                    output_tok = usage.get("output_tokens", 0) or 0
+                    cache_create = usage.get("cache_creation_input_tokens", 0) or 0
+                    cache_read = usage.get("cache_read_input_tokens", 0) or 0
+                    model = msg.get("model", "")
+
+                    if session_id not in sessions:
+                        sessions[session_id] = {
+                            "id": session_id,
+                            "project": project,
+                            "start": ts,
+                            "last": ts,
+                            "input_tokens": 0,
+                            "output_tokens": 0,
+                            "cache_creation": 0,
+                            "cache_read": 0,
+                            "messages": 0,
+                            "model": model,
+                        }
+                    s = sessions[session_id]
+                    if ts < s["start"]:
+                        s["start"] = ts
+                    if ts > s["last"]:
+                        s["last"] = ts
+                    s["input_tokens"] += input_tok
+                    s["output_tokens"] += output_tok
+                    s["cache_creation"] += cache_create
+                    s["cache_read"] += cache_read
+                    s["messages"] += 1
+                    if model:
+                        s["model"] = model
+        except Exception:
+            continue
+
+    active, recent = [], []
+    for s in sessions.values():
+        expires_at = s["start"] + session_window
+        remaining_s = (expires_at - now).total_seconds()
+        elapsed_s = (now - s["start"]).total_seconds()
+        elapsed_pct = min(100, max(0, elapsed_s / session_window.total_seconds() * 100))
+        total_tok = s["input_tokens"] + s["output_tokens"]
+        entry = {
+            "id": s["id"][:8],
+            "project": s["project"],
+            "start": s["start"].isoformat(),
+            "expires_at": expires_at.isoformat(),
+            "last_message": s["last"].isoformat(),
+            "remaining_s": max(0, remaining_s),
+            "elapsed_pct": round(elapsed_pct, 1),
+            "input_tokens": s["input_tokens"],
+            "output_tokens": s["output_tokens"],
+            "cache_creation": s["cache_creation"],
+            "cache_read": s["cache_read"],
+            "total_tokens": total_tok,
+            "messages": s["messages"],
+            "model": s["model"],
+            "active": remaining_s > 0,
+        }
+        if remaining_s > 0:
+            active.append(entry)
+        elif s["last"] > now - timedelta(hours=24):
+            recent.append(entry)
+
+    active.sort(key=lambda x: x["remaining_s"])
+
+    today_str = now.strftime("%Y-%m-%d")
+    today_stats = {}
+    stats_path = CLAUDE_DATA_PATH / "stats-cache.json"
+    try:
+        with open(stats_path, encoding="utf-8") as f:
+            stats = json.load(f)
+        for day in stats.get("dailyActivity", []):
+            if day.get("date") == today_str:
+                today_stats = day
+                break
+    except Exception:
+        pass
+
+    return {
+        "active_sessions": active,
+        "recent_sessions": recent[:5],
+        "today": today_stats,
+        "fetched_at": now.isoformat(),
+    }
+
+
+# ---------------------------------------------------------------------------
 # Fetch orchestration
 # ---------------------------------------------------------------------------
 def _do_fetch():
@@ -507,8 +640,11 @@ def cinematic():
 
 
 @app.route("/favicon.ico")
+@app.route("/favicon.svg")
 def favicon():
-    return Response(status=204)
+    response = send_file(BASE_DIR / "favicon.svg", mimetype="image/svg+xml", max_age=0)
+    response.cache_control.no_store = True
+    return response
 
 
 @app.route("/api/data")
@@ -542,6 +678,15 @@ def api_account_details(account_id):
         return jsonify({"error": str(exc)}), 400
 
     return jsonify({"id": account_id, "details": details})
+
+
+@app.route("/api/claude-code-local")
+def api_claude_code_local():
+    try:
+        return jsonify(fetch_claude_code_local())
+    except Exception as exc:
+        log.error("claude-code-local error: %s", exc)
+        return jsonify({"error": str(exc)}), 500
 
 
 @app.route("/antigravity")

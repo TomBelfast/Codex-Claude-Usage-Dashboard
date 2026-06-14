@@ -177,12 +177,14 @@ services:
       - ./dashboard:/app:ro
       - ./config:/app/config:ro
       - ./data:/data
+      - ${CLAUDE_DATA_PATH:-C:/Users/Tomasz/.claude}:/claude-data:ro
     environment:
       - TZ=Europe/Warsaw
       - REFRESH_INTERVAL=300
       - DEBUG=false
       - ACCOUNTS_CONFIG=/app/config/accounts.json
       - ACCOUNT_DETAILS_PATH=/data/account-details.json
+      - CLAUDE_DATA_PATH=/claude-data
     depends_on:
       firefox_1:
         condition: service_healthy

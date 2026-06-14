@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agent Stats Dashboard - Full Screen Cinematic</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Arial,sans-serif' font-size='54' font-weight='900' fill='%23a855f7'%3EU%3C/text%3E%3C/svg%3E">
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -135,6 +136,7 @@
                 align-content: start;
                 flex: 0 0 auto;
                 min-height: 0;
+                zoom: 0.91;
             }
 
             .accounts-grid-panel.stats-mode {
@@ -163,6 +165,33 @@
                 background: rgba(0, 0, 0, 0.84);
                 border-color: rgba(255, 255, 255, 0.12);
                 color: rgba(255, 255, 255, 0.48);
+            }
+
+            .account-disabled-toggle {
+                width: 3rem;
+                height: 1.25rem;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 999px;
+                border: 1px solid rgba(16,185,129,0.34);
+                background: rgba(16,185,129,0.14);
+                color: rgba(209,250,229,0.95);
+                font-size: 0.48rem;
+                font-weight: 900;
+                text-transform: uppercase;
+                letter-spacing: 0;
+                transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+            }
+
+            .account-disabled-toggle:hover {
+                transform: translateY(-1px);
+            }
+
+            .account-disabled-toggle.off {
+                border-color: rgba(255,255,255,0.12);
+                background: rgba(255,255,255,0.035);
+                color: rgba(255,255,255,0.42);
             }
 
             .agent-rail {
@@ -732,12 +761,27 @@
 
             .account-card-heading {
                 display: grid;
-                grid-template-columns: minmax(0, 1fr) auto auto;
+                grid-template-columns: minmax(0, 1fr) auto auto auto auto;
                 align-items: center;
                 gap: 0.35rem;
                 min-width: 0;
                 min-height: 1.25rem;
                 margin-bottom: 0.35rem;
+            }
+
+            .activation-age-badge {
+                height: 1.25rem;
+                display: inline-flex;
+                align-items: center;
+                padding: 0 0.45rem;
+                border-radius: 999px;
+                border: 1px solid rgba(255,255,255,0.08);
+                background: rgba(255,255,255,0.03);
+                color: rgba(255,255,255,0.7);
+                font-size: 0.52rem;
+                font-weight: 900;
+                text-transform: uppercase;
+                white-space: nowrap;
             }
 
             .plan-tier-badge {
@@ -812,6 +856,18 @@
         <!-- Accounts Grid (Expanded) -->
         <div class="accounts-grid-panel flex-1 min-h-0" id="agentsGrid"></div>
 
+        <!-- Claude Code Local Sessions Strip -->
+        <div id="claudeCodeStrip" class="shrink-0 hidden">
+            <div class="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.025] px-3 py-2">
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <svg class="w-3 h-3" style="color:#10b981" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2" stroke-linecap="round"/></svg>
+                    <span class="text-[9px] font-black uppercase tracking-widest" style="color:#10b981">Claude Code</span>
+                </div>
+                <div id="claudeCodeSessions" class="flex gap-2 flex-1 min-w-0 overflow-x-auto"></div>
+                <div id="claudeCodeToday" class="shrink-0 flex gap-3 border-l border-white/[0.06] pl-3"></div>
+            </div>
+        </div>
+
         <div id="pager" class="flex items-center justify-center gap-4 shrink-0 mt-1 hidden">
             <button id="pagerPrev" class="button-3d active:scale-95 transition-transform disabled:opacity-30" onclick="changePage(-1)">
                 <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -885,7 +941,7 @@
         }
 
         function defaultAccountDetails() {
-            return { email: '', password: '', added_date: '', purchase_link: '' };
+            return { email: '', password: '', added_date: '', purchase_link: '', disabled: false };
         }
 
         function getAccountDetails(account) {
@@ -904,15 +960,38 @@
             return `save-status-${String(accountId).replace(/[^a-zA-Z0-9_-]/g, '_')}`;
         }
 
+        function disabledFieldId(accountId, scope = 'card') {
+            const safeScope = String(scope || 'card').replace(/[^a-zA-Z0-9_-]/g, '_');
+            return `detail-disabled-${safeScope}-${String(accountId).replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+        }
+
         function detailValue(account, field) {
             const details = getAccountDetails(account);
             if (field === 'email') return details.email || account?.email || '';
             return details[field] || '';
         }
 
+        function isManuallyDisabledAccount(account) {
+            return getAccountDetails(account).disabled === true;
+        }
+
         function formatAddedDate(value) {
             if (!value) return '--';
             return value;
+        }
+
+        function activationAgeDays(value) {
+            const match = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (!match) return null;
+            const activatedAt = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+            const now = new Date();
+            const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+            return Math.max(0, Math.floor((today - activatedAt) / 86400000));
+        }
+
+        function formatActivationAge(value) {
+            const days = activationAgeDays(value);
+            return days == null ? '--d' : `${days}d`;
         }
 
         function planTierBadgeClass(plan) {
@@ -930,31 +1009,49 @@
             showVaultToast.timer = setTimeout(() => toast.classList.add('hidden'), 1800);
         }
 
-        async function copyText(value) {
-            if (!value) {
-                showVaultToast('Nothing to copy');
-                return;
-            }
-            if (navigator.clipboard?.writeText) {
-                await navigator.clipboard.writeText(value);
-                return;
-            }
+        function clipboardFallback(value) {
             const input = document.createElement('textarea');
             input.value = value;
             input.setAttribute('readonly', '');
             input.style.position = 'fixed';
+            input.style.top = '0';
+            input.style.left = '0';
             input.style.opacity = '0';
             document.body.appendChild(input);
+            input.focus();
             input.select();
-            document.execCommand('copy');
+            const copied = document.execCommand('copy');
             input.remove();
+            return copied;
+        }
+
+        async function copyText(value) {
+            if (!value) {
+                showVaultToast('Nothing to copy');
+                return false;
+            }
+            if (navigator.clipboard?.writeText) {
+                try {
+                    await navigator.clipboard.writeText(value);
+                    return true;
+                } catch (error) {
+                    console.warn('Clipboard API failed, using fallback copy', error);
+                }
+            }
+            return clipboardFallback(value);
+        }
+
+        function currentDetailValue(account, field) {
+            const input = document.getElementById(fieldId(account.id, field));
+            if (input) return input.value.trim();
+            return detailValue(account, field);
         }
 
         async function copyAccountField(accountId, field) {
             const account = findAccount(accountId);
             if (!account || !accountDetailFields.includes(field)) return;
-            await copyText(detailValue(account, field));
-            showVaultToast(`${field.replace('_', ' ')} copied`);
+            const copied = await copyText(currentDetailValue(account, field));
+            showVaultToast(copied ? `${field.replace('_', ' ')} copied` : 'Copy failed');
         }
 
         function openPurchaseLink(accountId) {
@@ -972,7 +1069,7 @@
             if (!match) return '';
             const number = Number(match[1]);
             if (!Number.isInteger(number) || number < 1 || number > 99) return '';
-            const host = window.location.hostname || 'localhost';
+            const host = '127.0.0.1';
             return `http://${host}:${5800 + number}/`;
         }
 
@@ -983,7 +1080,7 @@
                 return;
             }
             loginReturnRefreshPending = true;
-            window.open(url, '_blank', 'noopener,noreferrer');
+            window.location.assign(url);
         }
 
         function renderVaultField(account, field, label, type = 'text') {
@@ -1004,6 +1101,22 @@
             `;
         }
 
+        function renderAccountDisabledToggle(account, scope = 'card') {
+            const disabled = isManuallyDisabledAccount(account);
+            const label = disabled ? 'OFF' : 'ON';
+            const title = disabled ? 'Enable account on dashboard' : 'Disable account on dashboard';
+            return `
+                <button
+                    type="button"
+                    id="${escapeHtml(disabledFieldId(account.id, scope))}"
+                    class="account-disabled-toggle ${disabled ? 'off' : 'on'}"
+                    aria-pressed="${disabled ? 'true' : 'false'}"
+                    title="${title}"
+                    onclick='toggleAccountDisabled(${jsArg(account.id)})'
+                >${label}</button>
+            `;
+        }
+
         function renderVaultRow(account) {
             const providerAccentClass = providerAccentTextClass(account.provider);
                 return `
@@ -1012,6 +1125,7 @@
                         <div class="text-label text-[7px]">${escapeHtml(getProfileBadge(account.profile))}</div>
                         <div class="font-black italic uppercase truncate ${providerAccentClass} mt-1">${escapeHtml(account.label || account.id)}</div>
                         <div class="text-white/35 text-[10px] font-bold truncate mt-1">${escapeHtml(getProviderLabel(account.provider))}</div>
+                        <div class="mt-2">${renderAccountDisabledToggle(account, 'vault')}</div>
                         <div class="text-emerald-200/55 text-[9px] font-black uppercase mt-2" data-save-status id="${escapeHtml(saveStatusId(account.id))}">Saved</div>
                     </div>
                     <div class="vault-fields-grid">
@@ -1058,30 +1172,62 @@
 
         async function saveAccountDetails(accountId, options = {}) {
             const { manual = false, rerenderVault = true } = options;
+            const account = findAccount(accountId);
+            const currentDetails = getAccountDetails(account);
             const payload = {};
             for (const field of accountDetailFields) {
-                payload[field] = document.getElementById(fieldId(accountId, field))?.value || '';
+                payload[field] = document.getElementById(fieldId(accountId, field))?.value ?? currentDetails[field] ?? '';
             }
+            payload.disabled = Boolean(currentDetails.disabled);
 
             setSaveStatus(accountId, 'Saving');
-            const response = await fetch(`/api/account-details/${encodeURIComponent(accountId)}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            const result = await response.json().catch(() => ({}));
-            if (!response.ok) {
+            try {
+                const response = await fetch(`/api/account-details/${encodeURIComponent(accountId)}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    setSaveStatus(accountId, 'Error');
+                    showVaultToast(result.error || 'Save failed');
+                    return false;
+                }
+
+                if (account) account.details = result.details;
+                if (rerenderVault) renderAccountVault();
+                render();
+                setSaveStatus(accountId, 'Saved');
+                if (manual) showVaultToast('Account saved');
+                return true;
+            } catch (error) {
+                console.error('Account details save failed', error);
                 setSaveStatus(accountId, 'Error');
-                showVaultToast(result.error || 'Save failed');
-                return;
+                showVaultToast('Save failed');
+                return false;
+            }
+        }
+
+        async function toggleAccountDisabled(accountId) {
+            const account = findAccount(accountId);
+            if (!account) return;
+            const previous = isManuallyDisabledAccount(account);
+            account.details = { ...getAccountDetails(account), disabled: !previous };
+            render();
+            if (!document.getElementById('accountVault').classList.contains('hidden')) {
+                renderAccountVault();
             }
 
-            const account = findAccount(accountId);
-            if (account) account.details = result.details;
-            if (rerenderVault) renderAccountVault();
-            render();
-            setSaveStatus(accountId, 'Saved');
-            if (manual) showVaultToast('Account saved');
+            const saved = await saveAccountDetails(accountId, { manual: false, rerenderVault: false });
+            if (!saved) {
+                account.details = { ...getAccountDetails(account), disabled: previous };
+                render();
+                if (!document.getElementById('accountVault').classList.contains('hidden')) {
+                    renderAccountVault();
+                }
+                return;
+            }
+            showVaultToast(isManuallyDisabledAccount(account) ? 'Manual Off' : 'Manual On');
         }
 
         function changePage(delta) {
@@ -1152,8 +1298,10 @@
 
         function fmtResetIn(sec) {
             if (sec == null || sec <= 0) return 'READY';
-            const h = Math.floor(sec / 3600);
+            const d = Math.floor(sec / 86400);
+            const h = Math.floor((sec % 86400) / 3600);
             const m = Math.floor((sec % 3600) / 60);
+            if (d > 0) return `${d}D ${h}H ${m}M`;
             return h > 0 ? `${h}H ${m}M` : `${m}M`;
         }
 
@@ -1198,7 +1346,12 @@
             return account?.status !== 'ok' && (error.includes('HTTP 401') || error.includes('401'));
         }
 
+        function isInactiveAccount(account) {
+            return isManuallyDisabledAccount(account) || isUnauthorizedAccount(account);
+        }
+
         function accountStatusDotClass(account) {
+            if (isManuallyDisabledAccount(account)) return 'bg-white/10 border border-white/15';
             if (account.status === 'ok') return 'bg-emerald-500';
             if (isUnauthorizedAccount(account)) return 'bg-white/15 border border-white/20';
             if (account.status === 'offline') return 'bg-white/20';
@@ -1206,6 +1359,7 @@
         }
 
         function accountStatusLabel(account) {
+            if (isManuallyDisabledAccount(account)) return 'Disabled';
             if (isUnauthorizedAccount(account)) return 'Inactive';
             if (account.status === 'offline') return 'No Session';
             return account.error || 'Check Login';
@@ -1820,11 +1974,12 @@
         }
 
         function renderTokenStatsPage(accounts) {
-            const stats = buildTokenStats(accounts);
-            const activeAccounts = accounts.filter(a => a.status === 'ok');
+            const statsAccounts = accounts.filter(a => !isManuallyDisabledAccount(a));
+            const stats = buildTokenStats(statsAccounts);
+            const activeAccounts = statsAccounts.filter(a => a.status === 'ok');
             const avgSession = activeAccounts.length ? activeAccounts.reduce((sum, a) => sum + Number(a.session?.usage_pct || 0), 0) / activeAccounts.length : 0;
             const avgWeekly = activeAccounts.length ? activeAccounts.reduce((sum, a) => sum + Number(a.weekly?.usage_pct || 0), 0) / activeAccounts.length : 0;
-            const providers = [...new Set(accounts.map(a => a.provider))].join(' / ');
+            const providers = [...new Set(statsAccounts.map(a => a.provider))].join(' / ');
             const metric = selectedMetricKey();
             const currentLayout = analyticsLayouts.find(layout => layout.id === selectedAnalyticsLayout) || analyticsLayouts[8];
             const rankedRows = sortedRowsForMetric(stats.accountRows, metric);
@@ -2015,18 +2170,22 @@
                 const weeklyMetricTextClass = accentMetricTextColorClass(wPct);
                 const resetMetricTextGlowStyle = sessionMetricTextGlowStyle(sPct);
                 const providerAccentClass = providerAccentTextClass(a.provider);
-                const addedDateLabel = formatAddedDate(getAccountDetails(a).added_date);
+                const addedDate = getAccountDetails(a).added_date;
+                const addedDateLabel = formatAddedDate(addedDate);
+                const activationAgeLabel = formatActivationAge(addedDate);
                 const planLabel = a.plan || 'Unknown';
                 const planBadgeClass = planTierBadgeClass(planLabel);
                 const isUnauthorized = isUnauthorizedAccount(a);
+                const isDisabled = isManuallyDisabledAccount(a);
+                const isInactive = isInactiveAccount(a);
                 const statusDotClass = a.status === 'ok'
                     ? 'bg-emerald-500'
                     : (a.status === 'offline' ? 'bg-white/25' : 'bg-rose-500 shadow-[0_0_10px_#f43f5e]');
 
                 return `
-                    <div class="agent-card-panel card-3d-cinematic p-3 group flex flex-col h-full overflow-hidden relative ${isUnauthorized ? 'account-inactive' : ''}">
-                        ${!isOk ? `<div class="absolute top-2 right-2 z-20 pointer-events-none">
-                            <div class="text-[9px] font-black italic uppercase px-2.5 py-1 border rounded-full ${isUnauthorized ? 'inactive-account-badge' : 'bg-black/80 border-rose-500/25 text-rose-200/70'}">
+                    <div class="agent-card-panel card-3d-cinematic p-3 group flex flex-col h-full overflow-hidden relative ${isInactive ? 'account-inactive' : ''}">
+                        ${(!isOk || isDisabled) ? `<div class="absolute top-2 right-2 z-20 pointer-events-none">
+                            <div class="text-[9px] font-black italic uppercase px-2.5 py-1 border rounded-full ${isInactive ? 'inactive-account-badge' : 'bg-black/80 border-rose-500/25 text-rose-200/70'}">
                                 ${accountStatusLabel(a)}
                             </div>
                         </div>` : ''}
@@ -2046,7 +2205,9 @@
                                     <div class="account-card-heading">
                                         <h3 class="account-title-inline agent-title font-black italic tracking-[-0.04em] uppercase ${providerAccentClass} transition-colors">${accountTitle}</h3>
                                         <span class="added-date-badge">${escapeHtml(addedDateLabel)}</span>
+                                        <span class="activation-age-badge">${escapeHtml(activationAgeLabel)}</span>
                                         <span class="plan-tier-badge plan-badge ${planBadgeClass}">${escapeHtml(planLabel)}</span>
+                                        ${renderAccountDisabledToggle(a)}
                                     </div>
                                     ${renderCredentialSummary(a)}
                                 </div>
@@ -2112,8 +2273,83 @@
             document.fonts.ready.then(scheduleViewportFit);
         }
 
+        // ---------------------------------------------------------------------------
+        // Claude Code local session strip
+        // ---------------------------------------------------------------------------
+        function fmtK(n) {
+            if (!n) return '0';
+            return n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n);
+        }
+
+        function renderClaudeCode(data) {
+            const strip = document.getElementById('claudeCodeStrip');
+            const sessEl = document.getElementById('claudeCodeSessions');
+            const todayEl = document.getElementById('claudeCodeToday');
+
+            const active = data.active_sessions || [];
+            const today = data.today || {};
+
+            if (active.length === 0 && !today.messageCount) {
+                strip.classList.add('hidden');
+                return;
+            }
+            strip.classList.remove('hidden');
+
+            // Sessions
+            sessEl.innerHTML = active.length === 0
+                ? '<span class="text-[9px] text-white/30 italic">no active sessions</span>'
+                : active.map(s => {
+                    const rem = s.remaining_s;
+                    const h = Math.floor(rem / 3600);
+                    const m = Math.floor((rem % 3600) / 60);
+                    const remStr = h > 0 ? `${h}h${m}m` : `${m}m`;
+                    const pct = s.elapsed_pct;
+                    const color = pct < 50 ? '#10b981' : pct < 80 ? '#f59e0b' : '#ef4444';
+                    const proj = s.project.replace(/^c--APLIKACJE-/i, '').replace(/^c--/i, '') || s.id;
+                    return `<div class="flex items-center gap-1.5 shrink-0 rounded-lg border border-white/[0.07] bg-white/[0.03] px-2 py-1">
+                        <div class="flex flex-col gap-0.5 min-w-0">
+                            <span class="text-[8px] font-bold text-white/70 truncate max-w-[80px]" title="${s.project}">${proj}</span>
+                            <div class="flex items-center gap-1">
+                                <div style="width:48px;height:3px;border-radius:999px;background:rgba(255,255,255,0.07);overflow:hidden">
+                                    <div style="width:${pct}%;height:100%;background:${color};border-radius:999px;transition:width 1s"></div>
+                                </div>
+                                <span class="text-[8px] font-black" style="color:${color}">${remStr}</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end gap-0.5 shrink-0">
+                            <span class="text-[8px] text-white/40">${fmtK(s.total_tokens)}tok</span>
+                            <span class="text-[7px] text-white/25">${s.messages}msg</span>
+                        </div>
+                    </div>`;
+                }).join('');
+
+            // Today stats
+            todayEl.innerHTML = today.messageCount ? `
+                <div class="flex flex-col items-center">
+                    <span class="text-[9px] font-black text-white">${today.messageCount || 0}</span>
+                    <span class="text-[7px] text-white/30 uppercase tracking-wide">msgs</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span class="text-[9px] font-black text-violet-300">${today.sessionCount || 0}</span>
+                    <span class="text-[7px] text-white/30 uppercase tracking-wide">sess</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span class="text-[9px] font-black text-white/60">${today.toolCallCount || 0}</span>
+                    <span class="text-[7px] text-white/30 uppercase tracking-wide">tools</span>
+                </div>` : '';
+        }
+
+        async function fetchClaudeCode() {
+            try {
+                const res = await fetch('/api/claude-code-local');
+                if (res.ok) renderClaudeCode(await res.json());
+            } catch(e) { /* silent */ }
+        }
+
         fetchData();
+        fetchClaudeCode();
         setInterval(fetchData, 30000);
+        setInterval(fetchClaudeCode, 60000);
     </script>
 </body>
 </html>
